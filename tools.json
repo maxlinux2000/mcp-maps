@@ -1,5 +1,5 @@
 {
-  "_comment": "Binarios que el servidor descarga en .tools/bin durante la configuración inicial (nunca durante la instalación). Versión fija y sha256 obligatorio: sin sha256 no se descarga. Los de linux/macos los publica .github/workflows/build-tilemaker.yml como ficheros de la release de mcp-maps; tras publicarla, copia aquí los hashes de SHA256SUMS.",
+  "_comment": "Programas que se descargan en la configuraci\u00f3n inicial (nunca en la instalaci\u00f3n): versi\u00f3n fija y sha256 comprobado. tilemaker de Linux/macOS: binarios de la release 'tilemaker-3.0.0' de mcp-maps (los compila .github/workflows/build-tilemaker.yml); copia sus hashes de SHA256SUMS aqu\u00ed. Sin sha256 no se descarga.",
   "tilemaker": {
     "version": "3.0.0",
     "assets": {
@@ -8,10 +8,55 @@
         "sha256": "8e22d3d2a7eb902fe745417468e8ba951e887d6bd315ec6361fbf2716fcb1d72",
         "member": "build/RelWithDebInfo/tilemaker.exe"
       },
-      "linux-x64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-linux-x64.zip", "sha256": "", "member": "tilemaker"},
-      "linux-arm64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-linux-arm64.zip", "sha256": "", "member": "tilemaker"},
-      "macos-arm64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-macos-arm64.zip", "sha256": "", "member": "tilemaker"},
-      "macos-x64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-macos-x64.zip", "sha256": "", "member": "tilemaker"}
+      "linux-x64": {
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.0.0/tilemaker-3.0.0-linux-x64.zip",
+        "sha256": "",
+        "member": "tilemaker"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.0.0/tilemaker-3.0.0-linux-arm64.zip",
+        "sha256": "",
+        "member": "tilemaker"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.0.0/tilemaker-3.0.0-macos-arm64.zip",
+        "sha256": "",
+        "member": "tilemaker"
+      },
+      "macos-x64": {
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.0.0/tilemaker-3.0.0-macos-x64.zip",
+        "sha256": "",
+        "member": "tilemaker"
+      }
     }
+  },
+  "micromamba": {
+    "version": "2.10.0-0",
+    "raw": true,
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
+        "sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-aarch64",
+        "sha256": "3bb56786e21b9b24024f599fe9185b4a59dc3f9f59937a42311ee583adbbb23c"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-osx-64",
+        "sha256": "8421462a1ef1df9f7acd114f9e2a24c1332ce4f4e29f44465b4acb44e2755172"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-osx-arm64",
+        "sha256": "c547639f5caf742236641c362746abb4a3505774753ecd08fe341643670c4c01"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-win-64.exe",
+        "sha256": "f8b4284bd4eb1134122eaf93b3ea6c7be567e596de5829e1a6f478e34e41974a"
+      }
+    }
+  },
+  "osmium": {
+    "conda": "osmium-tool=1.19.1"
   }
 }

@@ -210,11 +210,18 @@ async def api_tools(request: Request) -> Response:
     cfg = _cfg()
     maps = await _run(lambda: map_manager.list_maps(cfg))
     notiles = [mp["id"] for mp in maps if mp.get("pbf_exists") and not mp.get("has_tiles")]
-    return _jr({"tilemaker": tools_manager.status("tilemaker"), "maps_without_tiles": notiles})
+    om = tools_manager.status("osmium")
+    om["downloadable"] = tools_manager.asset("micromamba") is not None
+    return _jr({"tilemaker": tools_manager.status("tilemaker"), "osmium": om, "maps_without_tiles": notiles})
 
 
 async def api_tools_install(request: Request) -> Response:
-    res = await _run(tools_manager.install, "tilemaker")
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    name = body.get("name") if body.get("name") in ("tilemaker", "osmium") else "tilemaker"
+    res = await _run(tools_manager.install, name)
     return _jr(res, 200 if res.get("ok") else 400)
 
 

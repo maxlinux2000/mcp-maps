@@ -15,8 +15,7 @@ KASAII lanza el instalador, no el usuario:
 
 **Sin sudo, sin preguntas, sin navegador, sin pausas.** Solo necesita `python3` ≥ 3.9. El instalador:
 copia el programa a la carpeta destino (por defecto `$IA_DIR/MCP/maps`; manda `--home`, luego `KASAII_TARGET`) → quita servicios antiguos →
-crea `.venv` (si el Python del sistema no puede, descarga uno propio con micromamba/conda-forge) → obtiene `osmium-tool` en `.tools/` sin permisos
-de administrador → escribe `mcp-maps.env` y `mcp.json` (puertos libres) → **no arranca nada y no descarga mapas** (instalación ligera).
+crea `.venv` (si el Python del sistema no puede, descarga uno propio con micromamba/conda-forge) → instala las librerías de Python (solo `aiohttp` es obligatoria; `shapely`, `pyserial`, `pynmea2` y `pyvalhalla` son opcionales y se instalan una a una **solo como ruedas ya compiladas**: en un Mac con Intel `pyvalhalla` no existe, así que no hay rutas pero todo lo demás funciona) → escribe `mcp-maps.env` y `mcp.json` (puertos libres) → **no arranca nada y no descarga mapas** (instalación ligera).
 Es **reinstalable encima**: conserva `data/`, `mcp.json` (incluido `enabled`), `mcp-maps.env` (token), `.venv` y `.tools`.
 Termina con código 0 solo si todo fue bien; si falla, el último mensaje dice por qué. Mensajes en `KASAII_LANG` (es, en, fr, it; si no, inglés).
 No toca `.kasaii-installed.json`. Opciones propias: `--service` (servicio de usuario, para usarlo sin KASAII), `--uninstall`.
@@ -33,11 +32,13 @@ página al usuario (sirve también dentro de un iframe: `?embed=kasaii&theme=dar
 
 Hasta entonces el servidor ya arranca y responde (sin mapa, las tools lo dicen). La página solo atiende `Host` locales y, en los POST, `Origin` local.
 
-### Herramientas externas sin sudo
+### Herramientas externas (sin sudo, siempre en la configuración inicial)
 
-- `osmium-tool`: obligatorio; se descarga de conda-forge (micromamba) si no está en el PATH. Si no se puede, la instalación **falla** diciendo por qué.
-- `tilemaker`: opcional (dibuja el fondo del mapa). Se busca en el PATH y se intenta conda-forge; **no está confirmado que exista allí**.
-  Si falta, todo funciona (búsqueda, rutas, GPS) salvo el fondo dibujado; el instalador avisa y se puede instalar luego con `apt`/`brew`/`choco` y reprocesar el mapa.
+El instalador **no descarga nada grande**. Las herramientas se bajan en `/setup`, donde se pueden reintentar si falla la red; todo con versión fija y sha256 (`tools.json`):
+- `osmium-tool`: **obligatorio** (sin él no se indexa ningún mapa; el botón de descarga del mapa queda bloqueado hasta tenerlo). Se instala en `.tools/` con un `micromamba` fijado (2.10.0-0, sha256) desde conda-forge (`osmium-tool=1.19.1`).
+- `tilemaker`: opcional (dibuja el fondo del mapa). Windows: la release oficial v3.0.0. Linux y macOS: binarios que compila `.github/workflows/build-tilemaker.yml` en una release aparte
+  (`tilemaker-3.0.0`); hasta que existan y sus hashes estén en `tools.json`, no se descarga nada (aviso «Instalar» de KASAII o `apt`/`brew`). Sin él todo funciona salvo el fondo; con él instalado aparece «Reprocesar el mapa».
+- Orden de publicación: 1) etiqueta `tilemaker-3.0.0` (compila) → 2) hashes en `tools.json` → 3) etiqueta `v1.2.0`.
 
 ### Idiomas (es, en, fr, it)
 

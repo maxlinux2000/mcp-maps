@@ -37,7 +37,7 @@ SRC = Path(__file__).resolve().parent
 CODE = ("server", "webui")
 OLD_CODE = ("installer", "install-macos.sh", "install-macos.bat")       # restos de versiones anteriores
 FILES = ("install.py", "install.sh", "install.ps1", "install.bat", "start-mcp-maps.sh",
-         "start-mcp-maps.bat", "requirements.txt", "README.md", "kasaii.json", "tools.json")
+         "start-mcp-maps.bat", "requirements.txt", "requirements-optional.txt", "README.md", "kasaii.json", "tools.json")
 SERVICE_NAME = "mcp-maps"
 
 DEST: Path = SRC
@@ -75,6 +75,10 @@ MSG = {
     "w_valhalla": {"es": "rutas sin conexión", "en": "offline routes", "fr": "itinéraires hors ligne", "it": "percorsi offline"},
     "tools": {"es": "Herramientas del mapa (osmium, tilemaker)…", "en": "Map tools (osmium, tilemaker)…",
               "fr": "Outils de carte (osmium, tilemaker)…", "it": "Strumenti della mappa (osmium, tilemaker)…"},
+    "osmium_later": {"es": "osmium-tool se descargará en la configuración inicial (se puede reintentar allí).",
+                     "en": "osmium-tool will be downloaded in the initial setup (you can retry there).",
+                     "fr": "osmium-tool sera téléchargé lors de la configuration initiale (réessai possible).",
+                     "it": "osmium-tool verrà scaricato nella configurazione iniziale (lì si può riprovare)."},
     "get_osmium": {"es": "Descargando osmium-tool (conda-forge, sin permisos de administrador)…",
                    "en": "Downloading osmium-tool (conda-forge, no admin rights)…",
                    "fr": "Téléchargement d'osmium-tool (conda-forge, sans droits administrateur)…",
@@ -253,7 +257,8 @@ def install_service() -> None:
 # 3) Herramientas externas SIN permisos de administrador
 # --------------------------------------------------------------------------
 def tool_dirs() -> list[Path]:
-    return [TOOLS / "bin", TOOLS / "Library" / "bin", TOOLS / "Library" / "usr" / "bin", TOOLS / "Scripts", TOOLS]
+    c = TOOLS / "conda"
+    return [TOOLS / "bin", c / "bin", c / "Library" / "bin", c / "Library" / "usr" / "bin", c / "Scripts", c]
 
 
 def find_tool(name: str) -> str | None:
@@ -264,30 +269,32 @@ def find_tool(name: str) -> str | None:
     return shutil.which(name)
 
 
+def _platform_key() -> str:
+    arch = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x64"
+    return f"{ {'Linux': 'linux', 'Darwin': 'macos', 'Windows': 'windows'}[SYSTEM] }-{arch}"
+
+
 def micromamba() -> str | None:
-    """micromamba (un solo binario oficial de conda-forge) para instalar herramientas sin permisos de admin."""
+    """micromamba de versión FIJA con sha256 comprobado (tools.json). Solo se usa si hace falta un Python propio."""
+    import hashlib
     exe = TOOLS / ("micromamba.exe" if IS_WIN else "micromamba")
     if exe.is_file():
         return str(exe)
-    arch = platform.machine().lower()
-    plat = {"Linux": "linux-aarch64" if arch in ("aarch64", "arm64") else "linux-64",
-            "Darwin": "osx-arm64" if arch in ("arm64", "aarch64") else "osx-64",
-            "Windows": "win-64"}[SYSTEM]
-    TOOLS.mkdir(parents=True, exist_ok=True)
-    tmp = TOOLS / "micromamba.tar.bz2"
     try:
-        urllib.request.urlretrieve(f"https://micro.mamba.pm/api/micromamba/{plat}/latest", tmp)
-        with tarfile.open(tmp, "r:bz2") as t:
-            member = next(x for x in t.getmembers() if x.name.endswith(("bin/micromamba", "bin/micromamba.exe")))
-            member.name = exe.name
-            t.extract(member, TOOLS)
+        a = json.loads((SRC / "tools.json").read_text(encoding="utf-8"))["micromamba"]["assets"][_platform_key()]
+        TOOLS.mkdir(parents=True, exist_ok=True)
+        tmp = TOOLS / "micromamba.download"
+        urllib.request.urlretrieve(a["url"], tmp)
+        if hashlib.sha256(tmp.read_bytes()).hexdigest().lower() != a["sha256"].lower():
+            tmp.unlink(missing_ok=True)
+            say("   micromamba: sha256")
+            return None
+        os.replace(tmp, exe)
         exe.chmod(0o755)
         return str(exe)
     except Exception as e:
         say(f"   micromamba: {e}")
         return None
-    finally:
-        tmp.unlink(missing_ok=True)
 
 
 def conda_install(*pkgs: str) -> bool:
@@ -295,21 +302,19 @@ def conda_install(*pkgs: str) -> bool:
     if not mm:
         return False
     env = dict(os.environ, MAMBA_ROOT_PREFIX=str(TOOLS / "root"))
-    cmd = [mm, "install" if (TOOLS / "conda-meta").is_dir() else "create", "-y", "-q", "-p", str(TOOLS),
+    prefix = TOOLS / "conda"
+    cmd = [mm, "install" if (prefix / "conda-meta").is_dir() else "create", "-y", "-q", "-p", str(prefix),
            "-c", "conda-forge", *pkgs]
     return run(cmd, env=env).returncode == 0
 
 
 def ensure_tools() -> None:
-    if not find_tool("osmium"):
-        say(m("get_osmium"))
-        conda_install("osmium-tool")
-    if not find_tool("osmium"):
-        raise Fail(m("osmium_fail"))
-    # tilemaker NO se instala aquí (no está en conda-forge ni Homebrew): se ofrece en la configuración inicial
-    # (descarga con hash, o el aviso «Instalar» de KASAII). Sin él, el mapa funciona sin fondo dibujado.
+    """Solo informa. osmium (obligatorio) y tilemaker (opcional) se descargan en la configuración inicial, donde se
+    pueden reintentar si falla la red (contrato KASAII: instalación ligera, sin descargas grandes)."""
     for t in ("osmium", "tilemaker"):
         say(f"   {t}: {find_tool(t) or '—'}")
+    if not find_tool("osmium"):
+        say(m("osmium_later"))
     if not find_tool("tilemaker"):
         say(m("tilemaker_warn"))
 
@@ -334,23 +339,22 @@ def make_venv() -> None:
             shutil.rmtree(VENV, ignore_errors=True)
             if not conda_install("python=3.12", "pip"):
                 raise Fail(m("pip_fail", "python-venv"))
-            py = find_tool("python") or str(TOOLS / "bin" / "python")
+            py = find_tool("python") or str(TOOLS / "conda" / "bin" / "python")
             r = run([py, "-m", "venv", str(VENV)], capture_output=True, text=True)
             if r.returncode != 0 or not VENV_PY.exists():
                 raise Fail(m("pip_fail", "venv: " + (r.stderr or "")[-200:]))
     run([str(VENV_PY), "-m", "pip", "install", "--upgrade", "pip", "-q", "--disable-pip-version-check"],
         capture_output=True)
-    req = DEST / "requirements.txt"
+    req = DEST / "requirements.txt"                       # obligatorios (aiohttp)
     r = run([str(VENV_PY), "-m", "pip", "install", "-q", "--disable-pip-version-check", "-r", str(req)],
             capture_output=True, text=True)
-    if r.returncode != 0:                      # uno a uno: solo aiohttp es obligatorio
-        bad = []
-        for line in req.read_text(encoding="utf-8").split():
-            if run([str(VENV_PY), "-m", "pip", "install", "-q", "--disable-pip-version-check", line],
-                   capture_output=True).returncode != 0:
-                bad.append(line)
-        if any(b.lower().startswith("aiohttp") for b in bad):
-            raise Fail(m("pip_fail", ", ".join(bad)))
+    if r.returncode != 0:
+        raise Fail(m("pip_fail", (r.stderr or "").strip()[-200:] or "aiohttp"))
+    opt = DEST / "requirements-optional.txt"              # opcionales: UNO A UNO y SOLO ruedas ya compiladas
+    for line in (opt.read_text(encoding="utf-8").split() if opt.is_file() else []):
+        # sin ruedas (p. ej. pyvalhalla en Mac con Intel) pip intentaría compilar y fallaría: se omite y se avisa
+        run([str(VENV_PY), "-m", "pip", "install", "-q", "--disable-pip-version-check", "--only-binary", ":all:", line],
+            capture_output=True)
 
 
 def pkg_ok(mod: str) -> bool:

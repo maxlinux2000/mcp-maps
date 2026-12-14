@@ -74,39 +74,59 @@ def _set(name: str, **kw) -> None:
         _state.setdefault(name, {}).update(kw)
 
 
+def _download(a: dict, dest_file: Path, name: str, scale: tuple[int, int] = (0, 100)) -> None:
+    """Descarga https con sha256 obligatorio; el progreso se reparte en `scale` (% del total de la tarea)."""
+    dest_file.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(a["url"], headers={"User-Agent": "mcp-maps"})
+    h = hashlib.sha256()
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest_file, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        while True:
+            b = r.read(1 << 16)
+            if not b:
+                break
+            f.write(b)
+            h.update(b)
+            done += len(b)
+            pct = scale[0] + (scale[1] - scale[0]) * done / total if total else scale[0]
+            _set(name, progress=int(pct), downloaded=done, total=total)
+    if h.hexdigest().lower() != a["sha256"].lower():
+        dest_file.unlink(missing_ok=True)
+        raise RuntimeError(i18n.t("hash_bad"))
+
+
 def install(name: str = "tilemaker") -> dict:
-    a = asset(name)
-    if not a:
+    if name == "osmium":
+        if not asset("micromamba"):
+            return {"ok": False, "error": "no_asset"}
+    elif not asset(name):
         return {"ok": False, "error": "no_asset"}
     with _lock:
         if _state.get(name, {}).get("status") == "running":
             return {"ok": False, "error": "running"}
         _state[name] = {"status": "running", "progress": 0}
-    threading.Thread(target=_install, args=(name, a, i18n.lang()), daemon=True).start()
+    target = _install_osmium if name == "osmium" else _install
+    threading.Thread(target=target, args=(name, i18n.lang()), daemon=True).start()
     return {"ok": True}
 
 
-def _install(name: str, a: dict, lang: str) -> None:
+def _finish(name: str) -> None:
+    _set(name, status="done", progress=100)
+    try:
+        config.sync_setup_url()
+    except Exception:
+        pass
+
+
+def _install(name: str, lang: str) -> None:
     i18n.set_lang(lang)
+    a = asset(name)
     dest = config.PROJECT_ROOT / ".tools" / "bin"
     tmp = config.PROJECT_ROOT / ".tools" / f"{name}.download"
     try:
         dest.mkdir(parents=True, exist_ok=True)
-        req = urllib.request.Request(a["url"], headers={"User-Agent": "mcp-maps"})
-        h = hashlib.sha256()
-        with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
-            total = int(r.headers.get("Content-Length") or 0)
-            done = 0
-            while True:
-                b = r.read(1 << 16)
-                if not b:
-                    break
-                f.write(b)
-                h.update(b)
-                done += len(b)
-                _set(name, progress=int(done * 100 / total) if total else 0, downloaded=done, total=total)
-        if h.hexdigest().lower() != a["sha256"].lower():
-            raise RuntimeError(i18n.t("hash_bad"))
+        _download(a, tmp, name)
         exe = name + (".exe" if config.IS_WINDOWS else "")
         out = dest / exe
         with zipfile.ZipFile(tmp) as z:
@@ -121,13 +141,39 @@ def _install(name: str, a: dict, lang: str) -> None:
         os.replace(str(out) + ".part", out)
         if not config.IS_WINDOWS:
             out.chmod(0o755)
-        _set(name, status="done", progress=100)
-        try:
-            config.sync_setup_url()
-        except Exception:
-            pass
+        _finish(name)
     except Exception as e:
         logger.warning("No se pudo instalar %s: %s", name, e)
         _set(name, status="error", error=str(e))
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def micromamba_path() -> Path:
+    return config.PROJECT_ROOT / ".tools" / ("micromamba.exe" if config.IS_WINDOWS else "micromamba")
+
+
+def _install_osmium(name: str, lang: str) -> None:
+    """osmium-tool desde conda-forge con un micromamba FIJADO (sha256), sin permisos de administrador y reintentable."""
+    import subprocess
+    i18n.set_lang(lang)
+    tools = config.PROJECT_ROOT / ".tools"
+    try:
+        mm = micromamba_path()
+        if not mm.is_file():
+            _download(asset("micromamba"), mm, name, (0, 15))
+            if not config.IS_WINDOWS:
+                mm.chmod(0o755)
+        _set(name, progress=20, phase="conda")
+        spec = (_manifest().get("osmium") or {}).get("conda", "osmium-tool")
+        env = dict(os.environ, MAMBA_ROOT_PREFIX=str(tools / "root"))
+        prefix = tools / "conda"
+        cmd = [str(mm), "install" if (prefix / "conda-meta").is_dir() else "create", "-y", "-q", "-p", str(prefix),
+               "-c", "conda-forge", spec]
+        r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+        if r.returncode != 0 or not config.find_tool("osmium"):
+            raise RuntimeError(((r.stderr or r.stdout) or "").strip()[-300:] or "conda-forge")
+        _finish(name)
+    except Exception as e:
+        logger.warning("No se pudo instalar osmium: %s", e)
+        _set(name, status="error", error=str(e))

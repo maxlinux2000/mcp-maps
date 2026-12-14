@@ -181,7 +181,8 @@ def tmp_dir(cfg: dict[str, Any] | None = None) -> str:
 # --------------------------------------------------------------------------
 def _tool_dirs() -> list[Path]:
     t = PROJECT_ROOT / ".tools"
-    return [t / "bin", t / "Library" / "bin", t / "Library" / "usr" / "bin", t / "Scripts", t]
+    c = t / "conda"            # entorno de micromamba (osmium…): su prefijo no puede mezclarse con otros ficheros
+    return [t / "bin", c / "bin", c / "Library" / "bin", c / "Library" / "usr" / "bin", c / "Scripts", c]
 
 
 def find_tool(name: str) -> str | None:
@@ -242,6 +243,8 @@ def setup_done() -> bool:
 
 def tilemaker_pending() -> bool:
     """tilemaker (opcional) falta y el usuario no ha dicho «omitir»: la página de configuración sigue ofreciéndolo."""
+    if not find_tool("osmium"):                      # obligatorio: sin él no se puede indexar ningún mapa
+        return True
     return not find_tool("tilemaker") and not (PROJECT_ROOT / "data" / ".tilemaker_skipped").is_file()
 
 

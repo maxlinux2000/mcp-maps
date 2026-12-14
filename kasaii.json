@@ -15,10 +15,10 @@
     "it": "Mappe offline: trova luoghi, calcola percorsi A→B e usa il tuo GPS USB."
   },
   "description": {
-    "es": "Mapas de OpenStreetMap que funcionan sin Internet. Elige un país o región (Geofabrik) en la configuración inicial y la IA podrá buscar lugares, calles y caminos, calcular rutas en coche, a pie o en bici, leer tu receptor GPS USB (GPS/GLONASS/Galileo) y enseñarte el resultado en un mapa junto al chat. Tú también puedes buscar A y B en el mapa, arrastrar la ruta para evitar una calle y copiarla al chat.",
-    "en": "OpenStreetMap maps that work without Internet. Pick a country or region (Geofabrik) in the initial setup and the AI can find places, streets and tracks, calculate routes by car, on foot or by bike, read your USB GPS receiver (GPS/GLONASS/Galileo) and show the result on a map next to the chat. You can also search A and B on the map, drag the route to avoid a street and copy it into the chat.",
-    "fr": "Cartes OpenStreetMap qui fonctionnent sans Internet. Choisissez un pays ou une région (Geofabrik) lors de la configuration initiale et l'IA pourra chercher des lieux, rues et chemins, calculer des itinéraires en voiture, à pied ou à vélo, lire votre récepteur GPS USB (GPS/GLONASS/Galileo) et afficher le résultat sur une carte à côté du chat. Vous pouvez aussi chercher A et B sur la carte, faire glisser l'itinéraire pour éviter une rue et le copier dans le chat.",
-    "it": "Mappe OpenStreetMap che funzionano senza Internet. Scegli un paese o una regione (Geofabrik) nella configurazione iniziale e l'IA potrà cercare luoghi, strade e sentieri, calcolare percorsi in auto, a piedi o in bici, leggere il tuo ricevitore GPS USB (GPS/GLONASS/Galileo) e mostrare il risultato su una mappa accanto alla chat. Puoi anche cercare A e B sulla mappa, trascinare il percorso per evitare una strada e copiarlo nella chat."
+    "es": "Mapas de OpenStreetMap que funcionan sin Internet. Elige un país o región (Geofabrik) en la configuración inicial y la IA podrá buscar lugares, calles y caminos, calcular rutas en coche, a pie o en bici, leer tu receptor GPS USB (GPS/GLONASS/Galileo) y enseñarte el resultado en un mapa junto al chat. Tú también puedes buscar A y B en el mapa, arrastrar la ruta para evitar una calle y copiarla al chat. Las rutas sin conexión necesitan Windows, Linux o macOS 14+ con Apple Silicon (no hay librería para Mac con Intel); el resto funciona en todos.",
+    "en": "OpenStreetMap maps that work without Internet. Pick a country or region (Geofabrik) in the initial setup and the AI can find places, streets and tracks, calculate routes by car, on foot or by bike, read your USB GPS receiver (GPS/GLONASS/Galileo) and show the result on a map next to the chat. You can also search A and B on the map, drag the route to avoid a street and copy it into the chat. Offline routes need Windows, Linux or macOS 14+ on Apple Silicon (no library exists for Intel Macs); everything else works everywhere.",
+    "fr": "Cartes OpenStreetMap qui fonctionnent sans Internet. Choisissez un pays ou une région (Geofabrik) lors de la configuration initiale et l'IA pourra chercher des lieux, rues et chemins, calculer des itinéraires en voiture, à pied ou à vélo, lire votre récepteur GPS USB (GPS/GLONASS/Galileo) et afficher le résultat sur une carte à côté du chat. Vous pouvez aussi chercher A et B sur la carte, faire glisser l'itinéraire pour éviter une rue et le copier dans le chat. Les itinéraires hors ligne nécessitent Windows, Linux ou macOS 14+ sur Apple Silicon (pas de bibliothèque pour Mac Intel) ; le reste fonctionne partout.",
+    "it": "Mappe OpenStreetMap che funzionano senza Internet. Scegli un paese o una regione (Geofabrik) nella configurazione iniziale e l'IA potrà cercare luoghi, strade e sentieri, calcolare percorsi in auto, a piedi o in bici, leggere il tuo ricevitore GPS USB (GPS/GLONASS/Galileo) e mostrare il risultato su una mappa accanto alla chat. Puoi anche cercare A e B sulla mappa, trascinare il percorso per evitare una strada e copiarlo nella chat. I percorsi offline richiedono Windows, Linux o macOS 14+ su Apple Silicon (nessuna libreria per Mac Intel); il resto funziona ovunque."
   },
   "emoji": "🗺️",
   "icon": "assets/icon.svg",
@@ -182,10 +182,6 @@
     "disk_after_setup_gb": 8,
     "programs": [
       {
-        "name": "python3",
-        "bundled": false
-      },
-      {
         "name": "osmium-tool",
         "bundled": true
       },
@@ -218,10 +214,10 @@
   "setup": {
     "needed": true,
     "summary": {
-      "es": "Elige y descarga tu país o región (de unos MB a varios GB) y, si quieres, crea el grafo de rutas sin conexión.",
-      "en": "Choose and download your country or region (from a few MB to several GB) and, if you want, build the offline routing graph.",
-      "fr": "Choisissez et téléchargez votre pays ou région (de quelques Mo à plusieurs Go) et, si vous voulez, créez le graphe d'itinéraires hors ligne.",
-      "it": "Scegli e scarica il tuo paese o regione (da pochi MB a vari GB) e, se vuoi, crea il grafo dei percorsi offline."
+      "es": "Descarga la herramienta de indexado (osmium), elige y descarga tu país o región (de unos MB a varios GB) y, si quieres, crea el grafo de rutas sin conexión.",
+      "en": "Download the indexing tool (osmium), choose and download your country or region (from a few MB to several GB) and, if you want, build the offline routing graph.",
+      "fr": "Téléchargez l'outil d'indexation (osmium), choisissez et téléchargez votre pays ou région (de quelques Mo à plusieurs Go) et, si vous voulez, créez le graphe d'itinéraires hors ligne.",
+      "it": "Scarica lo strumento di indicizzazione (osmium), scegli e scarica il tuo paese o regione (da pochi MB a vari GB) e, se vuoi, crea il grafo dei percorsi offline."
     }
   },
   "permissions": {
