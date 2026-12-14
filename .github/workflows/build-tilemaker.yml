@@ -37,8 +37,7 @@ jobs:
       - name: Dependencias (macOS)
         if: startsWith(matrix.key, 'macos')
         run: |
-          brew install boost lua@5.1 shapelib rapidjson
-          brew link --force lua@5.1
+          brew install boost lua shapelib rapidjson
       - name: Compilar
         working-directory: src
         run: make -j4 tilemaker
