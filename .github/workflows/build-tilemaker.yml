@@ -22,9 +22,10 @@ jobs:
         include:
           - {key: linux-x64,   os: ubuntu-22.04}
           - {key: linux-arm64, os: ubuntu-22.04-arm}
-          - {key: macos-arm64, os: macos-14}
+          - {key: macos-arm64, os: macos-15}
           - {key: macos-x64,   os: macos-15-intel}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - name: Fuente de tilemaker (versión fija)
         run: git clone --depth 1 --branch "$TILEMAKER_REF" https://github.com/systemed/tilemaker.git src
@@ -37,7 +38,9 @@ jobs:
       - name: Dependencias (macOS)
         if: startsWith(matrix.key, 'macos')
         run: |
-          brew install boost lua shapelib rapidjson
+          # boost reciente (>=1.86) y Lua 5.5 no compilan con tilemaker 3.0.0
+          brew install boost@1.85 lua@5.4 shapelib rapidjson
+          brew link --force boost@1.85 lua@5.4
       - name: Compilar
         working-directory: src
         run: make -j4 tilemaker
@@ -49,6 +52,8 @@ jobs:
           shasum -a 256 tilemaker-*.zip > SHA256SUMS-${{ matrix.key }}.txt
           # prueba mínima: el binario arranca
           ./out/tilemaker --help | head -3
+          echo '--- dependencias dinámicas ---'
+          (ldd out/tilemaker || otool -L out/tilemaker) 2>&1 | head -30
       - uses: actions/upload-artifact@v4
         with:
           name: tilemaker-${{ matrix.key }}
