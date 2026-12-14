@@ -1,7 +1,7 @@
 # Compila tilemaker con sus librerías integradas y lo adjunta a la release de mcp-maps.
-# Se compila UNA vez, en una release aparte de la de mcp-maps (etiqueta tilemaker-3.0.0), para que los hashes
+# Se compila UNA vez, en una release aparte de la de mcp-maps (etiqueta tilemaker-3.2.0), para que los hashes
 # puedan escribirse en tools.json ANTES de publicar la v1.2.0 (si no, el hash dependería de la propia release).
-#   1) git tag tilemaker-3.0.0 && git push origin tilemaker-3.0.0   → compila y adjunta los .zip y SHA256SUMS
+#   1) git tag tilemaker-3.2.0 && git push origin tilemaker-3.2.0   → compila y adjunta los .zip y SHA256SUMS
 #   2) copia los hashes de SHA256SUMS a tools.json ("sha256") y haz commit
 #   3) publica v1.2.0
 # AVISO: flujo escrito pero NO probado todavía; puede necesitar ajustes en la primera ejecución (sobre todo el enlazado estático).
@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
 env:
-  TILEMAKER_REF: v3.0.0
+  TILEMAKER_REF: v3.2.0
 jobs:
   build:
     strategy:
@@ -25,7 +25,7 @@ jobs:
           - {key: macos-arm64, os: macos-15}
           - {key: macos-x64,   os: macos-15-intel}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Fuente de tilemaker (versión fija)
         run: git clone --depth 1 --branch "$TILEMAKER_REF" https://github.com/systemed/tilemaker.git src
@@ -38,9 +38,8 @@ jobs:
       - name: Dependencias (macOS)
         if: startsWith(matrix.key, 'macos')
         run: |
-          # boost reciente (>=1.86) y Lua 5.5 no compilan con tilemaker 3.0.0
-          brew install boost@1.85 lua@5.4 shapelib rapidjson
-          brew link --force boost@1.85 lua@5.4
+          # tilemaker 3.2.0 compila con el boost y lua actuales de Homebrew (así lo hace su propio CI)
+          brew install boost lua shapelib rapidjson
       - name: Compilar
         working-directory: src
         run: make -j4 tilemaker
