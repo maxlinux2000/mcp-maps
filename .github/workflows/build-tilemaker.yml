@@ -4,7 +4,7 @@
 #   1) git tag tilemaker-3.2.0 && git push origin tilemaker-3.2.0   → compila y adjunta los .zip y SHA256SUMS
 #   2) copia los hashes de SHA256SUMS a tools.json ("sha256") y haz commit
 #   3) publica v1.2.0
-# AVISO: flujo escrito pero NO probado todavía; puede necesitar ajustes en la primera ejecución (sobre todo el enlazado estático).
+# Los binarios van sin dependencias de librerías externas (Linux estático; macOS solo usa las del sistema).
 name: build-tilemaker
 on:
   push:
@@ -34,15 +34,30 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential lua5.1 liblua5.1-0-dev libsqlite3-dev libshp-dev zlib1g-dev rapidjson-dev \
-            libboost-program-options-dev libboost-filesystem-dev libboost-system-dev libboost-iostreams-dev
+            libboost-program-options-dev libboost-filesystem-dev libboost-system-dev libboost-iostreams-dev \
+            libbz2-dev liblzma-dev libzstd-dev
       - name: Dependencias (macOS)
         if: startsWith(matrix.key, 'macos')
         run: |
           # tilemaker 3.2.0 compila con el boost y lua actuales de Homebrew (así lo hace su propio CI)
           brew install boost lua shapelib rapidjson
-      - name: Compilar
+      - name: Compilar (Linux, totalmente estático)
+        if: startsWith(matrix.key, 'linux')
         working-directory: src
-        run: make -j4 tilemaker
+        run: |
+          ML=/usr/lib/$(gcc -dumpmachine)
+          make -j4 tilemaker LIB="-L$ML -static -lz -llua5.1 -lboost_program_options -lsqlite3 -lboost_filesystem -lboost_iostreams -lshp -lbz2 -llzma -lzstd -ldl -lm -pthread"
+      - name: Compilar (macOS, librerías de Homebrew enlazadas estáticamente)
+        if: startsWith(matrix.key, 'macos')
+        working-directory: src
+        run: |
+          P=$(brew --prefix)
+          LIBS=""
+          for f in liblua.a libboost_program_options.a libboost_filesystem.a libboost_iostreams.a libshp.a libzstd.a liblzma.a; do
+            [ -f "$P/lib/$f" ] || { echo "FALTA $P/lib/$f"; ls "$P/lib" | grep -i -E "lua|boost_(prog|file|ios)|shp|zstd|lzma"; exit 1; }
+            LIBS="$LIBS $P/lib/$f"
+          done
+          make -j4 tilemaker LIB="$LIBS -lz -lbz2 -lsqlite3 -pthread"
       - name: Empaquetar
         run: |
           mkdir out && cp src/tilemaker out/tilemaker
@@ -53,6 +68,12 @@ jobs:
           ./out/tilemaker --help | head -3
           echo '--- dependencias dinámicas ---'
           (ldd out/tilemaker || otool -L out/tilemaker) 2>&1 | head -30
+          # el binario no puede depender de librerías que el usuario no tendrá
+          if [ "$(uname -s)" = Linux ]; then
+            ! ldd out/tilemaker 2>&1 | grep -v 'not a dynamic' | grep -q . || { echo 'ERROR: el binario de Linux no es estático'; exit 1; }
+          else
+            ! otool -L out/tilemaker | grep -E '/opt/homebrew|/usr/local' || { echo 'ERROR: depende de librerías de Homebrew'; exit 1; }
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: tilemaker-${{ matrix.key }}
