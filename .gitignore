@@ -1,4 +1,9 @@
 __pycache__/
-*.pyc
-dist/
+.venv/
+.tools/
+data/
+mcp.json
+mcp-maps.env
+.kasaii-installed.json
+*.log
 GIT.txt
