@@ -32,11 +32,13 @@ jobs:
         if: startsWith(matrix.key, 'linux')
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential liblua5.1-0-dev libsqlite3-dev libshp-dev zlib1g-dev rapidjson-dev \
+          sudo apt-get install -y build-essential lua5.1 liblua5.1-0-dev libsqlite3-dev libshp-dev zlib1g-dev rapidjson-dev \
             libboost-program-options-dev libboost-filesystem-dev libboost-system-dev libboost-iostreams-dev
       - name: Dependencias (macOS)
         if: startsWith(matrix.key, 'macos')
-        run: brew install boost lua@5.1 shapelib rapidjson
+        run: |
+          brew install boost lua@5.1 shapelib rapidjson
+          brew link --force lua@5.1
       - name: Compilar
         working-directory: src
         run: make -j4 tilemaker
