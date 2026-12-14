@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maps</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/i18n.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1 data-i18n="Mapas">Mapas</h1>
+      <button id="btn-gps" class="btn-secondary hidden" data-i18n-title="Centrar en mi posición (GPS)" title="Centrar en mi posición (GPS)">📍</button>
+      <button id="btn-maps" class="btn-secondary" data-i18n-title="Gestionar mapas" data-i18n="🗺 Mapas">🗺 Mapas</button>
+    </header>
+    <main>
+      <div id="map"></div>
+      <div id="route-info" class="hidden">
+        <span id="route-sum"></span>
+        <button id="btn-copy-route" type="button" data-i18n-title="Copiar la ruta como texto para pegarla en el chat" data-i18n="📋 Copiar ruta">📋 Copiar ruta</button>
+        <button id="btn-add-chat" type="button" class="hidden" data-i18n-title="Enviar la ruta al cuadro de mensaje del chat" data-i18n="💬 Añadir al chat">💬 Añadir al chat</button>
+        <button id="btn-clear-adj" type="button" class="hidden" data-i18n-title="Quitar los desvíos (evitar / pasar por)" data-i18n="↩ Quitar desvíos">↩ Quitar desvíos</button>
+        <span id="route-hint" data-i18n="Arrastra la línea para cambiar el recorrido · clic en ella para evitar una calle">Arrastra la línea para cambiar el recorrido · clic en ella para evitar una calle</span>
+      </div>
+      <div id="leftcol">
+      <div class="planner" id="planner">
+        <div class="search-box" id="box-a">
+          <span class="pt-badge a" data-i18n-title="Posición A (origen)" title="Posición A (origen)">A</span>
+          <input id="search-input" type="search" data-i18n-ph="Origen: localidad, calle o coordenadas" placeholder="Origen: localidad, calle o coordenadas" autocomplete="off" />
+          <button id="search-btn" data-i18n-title="Buscar el origen (A)" title="Buscar el origen (A)">🔍</button>
+        </div>
+        <div class="search-box" id="box-b">
+          <span class="pt-badge b" data-i18n-title="Posición B (destino)" title="Posición B (destino)">B</span>
+          <input id="search-b" type="search" data-i18n-ph="Destino: localidad, calle o coordenadas" placeholder="Destino: localidad, calle o coordenadas" autocomplete="off" />
+          <button id="search-b-btn" data-i18n-title="Buscar el destino (B)" title="Buscar el destino (B)">🔍</button>
+        </div>
+        <button id="btn-route" disabled title="Elige A y B para calcular la ruta" data-i18n="🧭 Calcular ruta">🧭 Calcular ruta</button>
+      </div>
+        <div id="toolrow">
+      <button id="btn-reset" data-i18n-title="Limpiar el mapa (marcadores, ruta y punto marcado)" data-i18n="🧹 Limpiar">🧹 Limpiar</button>
+      <div id="maptools">
+      <div id="legend">
+        <button id="btn-legend" data-i18n-title="Capas del mapa" data-i18n="🗂 Capas">🗂 Capas</button>
+        <div id="legend-panel">
+          <div id="legend-list"></div>
+          <div class="lg-actions"><button id="legend-all" type="button" data-i18n="Todas">Todas</button><button id="legend-none" type="button" data-i18n="Ninguna">Ninguna</button></div>
+        </div>
+      </div>
+      <div id="ropts">
+        <button id="btn-ropts" data-i18n-title="Opciones de ruta" data-i18n="🧭 Ruta">🧭 Ruta</button>
+        <div id="ropts-panel">
+          <label class="ro-label" for="opt-mode" data-i18n="Cómo te mueves">Cómo te mueves</label>
+          <select id="opt-mode">
+            <option value="auto" data-i18n="🚗 Coche">🚗 Coche</option>
+            <option value="pedestrian" data-i18n="🚶 A pie">🚶 A pie</option>
+            <option value="bicycle" data-i18n="🚲 Bici">🚲 Bici</option>
+          </select>
+          <label class="switch" id="opt-trails-wrap">
+            <input type="checkbox" id="opt-trails"><span class="slider"></span>
+            <span data-i18n="Preferir caminos y senderos">Preferir caminos y senderos</span>
+          </label>
+          <p class="ro-hint" id="opt-hint">Solo a pie o en bici.</p>
+          <p class="ro-msg" id="opt-msg"></p>
+        </div>
+      </div>
+      </div>
+        </div>
+      <div id="results-panel" class="hidden">
+        <div class="results-head">
+          <h3 id="results-title" data-i18n="Resultados">Resultados</h3>
+          <button id="results-close" type="button" data-i18n-title="Cerrar (Esc)" title="Cerrar (Esc)">✕</button>
+        </div>
+        <ul id="results-list"></ul>
+      </div>
+      </div>
+      <div id="ctx" class="hidden"></div>
+      <div id="toast" class="hidden"></div>
+      <div id="no-map" class="hidden">
+        <p><strong data-i18n="No hay ningún mapa instalado.">No hay ningún mapa instalado.</strong></p>
+        <p data-i18n-html>Abre <em>🗺 Mapas</em> y descarga un Estado, o termina la configuración del plugin.</p>
+      </div>
+      <aside id="sidebar" class="hidden">
+        <div class="sidebar-header">
+          <h2 data-i18n="Mapas instalados">Mapas instalados</h2>
+          <button id="sidebar-close">✕</button>
+        </div>
+        <div id="maps-list"></div>
+        <hr />
+        <h3 data-i18n="Descargar un Estado">Descargar un Estado</h3>
+        <label><span data-i18n="Continente">Continente</span> <select id="sel-continent"></select></label>
+        <label><span data-i18n="Estado">Estado</span> <select id="sel-state" disabled></select></label>
+        <label><span data-i18n="Provincia (opcional)">Provincia (opcional)</span> <input id="in-province" type="text" data-i18n-ph="solo centra el mapa" placeholder="solo centra el mapa" /></label>
+        <label><span data-i18n="Ciudad / pueblo (opcional)">Ciudad / pueblo (opcional)</span> <input id="in-city" type="text" data-i18n-ph="solo centra el mapa" placeholder="solo centra el mapa" /></label>
+        <button id="btn-download" disabled data-i18n="Descargar">Descargar</button>
+        <div id="download-status"></div>
+      </aside>
+    </main>
+    <footer>
+      <span id="status">Listo · API local</span>
+      <span class="ports" id="ports"></span>
+    </footer>
+  </div>
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

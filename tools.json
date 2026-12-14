@@ -1,0 +1,17 @@
+{
+  "_comment": "Binarios que el servidor descarga en .tools/bin durante la configuración inicial (nunca durante la instalación). Versión fija y sha256 obligatorio: sin sha256 no se descarga. Los de linux/macos los publica .github/workflows/build-tilemaker.yml como ficheros de la release de mcp-maps; tras publicarla, copia aquí los hashes de SHA256SUMS.",
+  "tilemaker": {
+    "version": "3.0.0",
+    "assets": {
+      "windows-x64": {
+        "url": "https://github.com/systemed/tilemaker/releases/download/v3.0.0/tilemaker-windows.zip",
+        "sha256": "8e22d3d2a7eb902fe745417468e8ba951e887d6bd315ec6361fbf2716fcb1d72",
+        "member": "build/RelWithDebInfo/tilemaker.exe"
+      },
+      "linux-x64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-linux-x64.zip", "sha256": "", "member": "tilemaker"},
+      "linux-arm64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-linux-arm64.zip", "sha256": "", "member": "tilemaker"},
+      "macos-arm64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-macos-arm64.zip", "sha256": "", "member": "tilemaker"},
+      "macos-x64": {"url": "https://github.com/maxlinux2000/mcp-maps/releases/download/v1.2.0/tilemaker-3.0.0-macos-x64.zip", "sha256": "", "member": "tilemaker"}
+    }
+  }
+}

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1419;--panel:#1a2332;--border:#2d3a4f;--text:#e7ecf3;--muted:#8b9bb4;--accent:#3b82f6;--accent2:#2563eb;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:10px;
+font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding:1.5rem 1rem 4rem}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.5rem;color:var(--accent);margin-bottom:.25rem}
+.sub{color:var(--muted);margin-bottom:1.5rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;margin-bottom:.8rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0 .25rem}
+select,input[type=text]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.55rem .7rem;font-size:.95rem}
+select:disabled,input:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:.6rem 1.1rem;font-size:.95rem;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+button.warn{background:var(--warn);color:#111}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.hint{font-size:.85rem;color:var(--muted);margin-top:.5rem;line-height:1.4}
+.bar{height:14px;background:var(--bg);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:.5rem 0 .3rem}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#60a5fa);transition:width .5s}
+.bar.busy>i{background-size:200% 100%;animation:mv 1.4s linear infinite;
+ background-image:linear-gradient(90deg,var(--accent) 0,#60a5fa 50%,var(--accent) 100%)}
+@keyframes mv{to{background-position:-200% 0}}
+.bar.done>i{background:var(--ok)}
+.bar.err>i{background:var(--bad)}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);gap:1rem;flex-wrap:wrap}
+ul.steps{list-style:none;margin-top:.8rem}
+ul.steps li{padding:.2rem 0;font-size:.9rem;color:var(--muted)}
+ul.steps li.on{color:var(--text);font-weight:600}
+ul.steps li.ok{color:var(--ok)}
+ul.steps li::before{content:"○  "}
+ul.steps li.on::before{content:"◔  "}
+ul.steps li.ok::before{content:"●  "}
+.badge{display:inline-block;font-size:.75rem;padding:.1rem .5rem;border-radius:99px;border:1px solid var(--border);color:var(--muted);margin-left:.4rem}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.msg{padding:.6rem .8rem;border-radius:8px;font-size:.88rem;margin-bottom:.8rem;line-height:1.4}
+.msg.warn{background:#3a2c0b;border:1px solid var(--warn);color:#fcd89a}
+.msg.bad{background:#3b1414;border:1px solid var(--bad);color:#fecaca}
+.hidden{display:none!important}
+.mapitem{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border);font-size:.9rem}
+.mapitem:first-of-type{border-top:0}
+dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--warn);border-radius:var(--r);padding:1.3rem;max-width:520px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin-bottom:.7rem;color:var(--warn)}
+dialog ul{margin:.6rem 0 .6rem 1.2rem;font-size:.92rem;line-height:1.5}
+
+html.light{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--border:#d5dbe6;--text:#1b2433;--muted:#5b6b85;--accent:#2563eb;--accent2:#1d4ed8}
+html.light .msg.warn{background:#fff4dc;color:#7a4b00}
+html.light .msg.bad{background:#fde8e8;color:#7f1d1d}
+body.embed{padding-top:.6rem}
+body.embed h1,body.embed .sub{display:none}
+</style>
+</head>
+<body>
+<main>
+ <h1>🗺️ <span data-t="title"></span></h1>
+ <p class="sub" data-t="sub"></p>
+
+ <div id="warns"></div>
+
+ <section class="card" id="installed" hidden>
+  <h2 data-t="installed"></h2>
+  <div id="installed-list"></div>
+ </section>
+
+ <section class="card" id="pick">
+  <h2 data-t="s1"></h2>
+  <div class="row">
+   <div><label for="cont" data-t="cont"></label><select id="cont"></select></div>
+   <div><label for="state" data-t="state"></label><select id="state" disabled></select></div>
+  </div>
+  <div id="subwrap" class="hidden">
+   <label for="sub" data-t="sub_lbl"></label>
+   <select id="sub"></select>
+  </div>
+  <div class="row">
+   <div><label for="prov" data-t="prov"></label><input type="text" id="prov" data-ph="prov_ph"></div>
+   <div><label for="city" data-t="city"></label><input type="text" id="city" data-ph="city_ph"></div>
+  </div>
+  <p class="hint" id="sizeinfo">&nbsp;</p>
+  <label id="reuse-wrap" style="display:none;color:var(--text)"><input type="checkbox" id="reuse" checked> <span data-t="reuse"></span></label>
+  <div class="actions"><button id="go" disabled data-t="go"></button></div>
+ </section>
+
+ <section class="card hidden" id="prog">
+  <h2 data-t="s2"></h2>
+  <div class="bar" id="bar"><i id="barfill"></i></div>
+  <div class="meta"><span id="bar-left">—</span><span id="bar-right"></span></div>
+  <ul class="steps" id="steps">
+   <li data-p="download" data-t="p_download"></li>
+   <li data-p="places" data-t="p_places"></li>
+   <li data-p="streets" data-t="p_streets"></li>
+   <li data-p="admin" data-t="p_admin"></li>
+   <li data-p="postcodes" data-t="p_postcodes"></li>
+   <li data-p="tiles" data-t="p_tiles"></li>
+  </ul>
+  <div id="maperr" class="msg bad hidden" style="margin-top:.8rem"></div>
+  <p class="hint" data-t="resume"></p>
+ </section>
+
+ <section class="card hidden" id="routecard">
+  <h2 data-t="s3"></h2>
+  <p class="hint" style="margin-top:0" data-t="s3_hint"></p>
+  <div id="route-na" class="msg warn hidden" style="margin-top:.7rem"></div>
+  <div class="actions"><button id="route-btn" class="warn" disabled data-t="route_btn"></button></div>
+  <div id="route-prog" class="hidden">
+   <div class="bar busy" id="rbar"><i id="rbarfill"></i></div>
+   <div class="meta"><span id="rstage">—</span><span id="rinfo"></span></div>
+   <p class="hint" data-t="route_note"></p>
+  </div>
+  <div id="rerr" class="msg bad hidden" style="margin-top:.8rem"></div>
+ </section>
+
+
+ <section class="card" id="toolcard" hidden>
+  <h2 data-t="tm_title"></h2>
+  <p class="hint" style="margin-top:0" data-t="tm_why"></p>
+  <div id="tm-msg" class="msg warn hidden"></div>
+  <div class="bar hidden" id="tmbar"><i id="tmfill"></i></div>
+  <div class="actions">
+   <button id="tm-install" class="hidden" data-t="tm_install"></button>
+   <button id="tm-skip" class="ghost hidden" data-t="tm_skip"></button>
+   <button id="tm-reproc" class="hidden" data-t="tm_reproc"></button>
+  </div>
+ </section>
+
+ <section class="card" id="finishcard">
+  <div class="actions" style="margin-top:0">
+   <button id="finish" class="ghost" data-t="finish"></button>
+   <span class="hint" id="finish-msg" style="margin:0"></span>
+  </div>
+ </section>
+
+ <section class="card hidden" id="bye">
+  <h2 data-t="bye_t"></h2>
+  <p data-t="bye"></p>
+ </section>
+
+ <dialog id="dlg">
+  <h3 data-t="d_title"></h3>
+  <p id="d-intro"></p>
+  <ul>
+   <li id="d-space"></li>
+   <li data-t="d_time"></li>
+   <li data-t="d_cpu"></li>
+   <li data-t="d_once"></li>
+  </ul>
+  <p id="d-low" class="msg bad hidden"></p>
+  <div class="actions" style="justify-content:flex-end">
+   <button class="ghost" id="d-no" data-t="cancel"></button>
+   <button class="warn" id="d-yes" data-t="d_yes"></button>
+  </div>
+ </dialog>
+</main>
+
+<script>
+const TR={"es": {"title": "Mapas · Configuración inicial", "sub": "Elige el mapa que quieres usar sin conexión. Se descarga una sola vez.", "installed": "Mapas ya instalados", "active": "activo", "routes": "rutas", "s1": "1 · Elige el mapa", "cont": "Continente", "state": "Estado / país", "sub_lbl": "Región dentro del país (opcional · un mapa más pequeño se procesa mucho más rápido)", "prov": "Provincia (opcional)", "prov_ph": "Solo sirve para centrar el mapa", "city": "Ciudad o pueblo (opcional)", "city_ph": "Si lo dejas vacío: la capital", "loading": "Cargando…", "pick_cont": "Elige continente…", "pick_state": "Elige estado…", "pick_region": "Elige región…", "unavail": "No disponible", "whole": "Todo el país", "no_own": "(sin mapa propio)", "dl_size": "Tamaño de la descarga: {0} · disco libre: {1}", "no_size": "No se pudo consultar el tamaño (¿sin conexión?).", "reuse": "Ya hay un archivo descargado de este mapa: reutilizarlo sin volver a descargar", "go": "Descargar e instalar", "s2": "2 · Descarga e instalación", "p_download": "Descargar el mapa", "p_places": "Índice de lugares", "p_streets": "Calles y caminos", "p_admin": "Límites administrativos", "p_postcodes": "Códigos postales", "p_tiles": "Dibujo del mapa (teselas)", "resume": "Si se corta la descarga puedes volver a pulsar el botón: se reanuda donde se quedó.", "downloading": "Descargando… {0} %", "processing": "Procesando…", "phase_n": "fase {0} de {1}", "installed_ok": "✅ Mapa instalado: {0}", "places_n": "{0} lugares", "tiles_warn": "Aviso: no se generó el fondo del mapa ({0}). La búsqueda y las rutas funcionan igualmente.", "err": "Error: {0}. Puedes volver a intentarlo.", "s3": "3 · Rutas sin Internet (opcional)", "s3_hint": "Para calcular rutas A→B hay que construir un grafo de carreteras a partir del mapa. Se hace una sola vez y después las rutas se calculan sin conexión. Puedes saltarte este paso y hacerlo más tarde.", "route_btn": "Crear grafo de rutas…", "route_na": "La librería de rutas (pyvalhalla) no está instalada en este entorno; las rutas no estarán disponibles.", "route_ready": "✅ Grafo de rutas ya creado", "route_building": "Construyendo…", "route_est": "~{0} % (estimado)", "route_info": "Ocupa {0} · {1}", "route_note": "El porcentaje es una estimación según el espacio que ocupa el grafo; Valhalla no informa del avance real. Puede quedarse un rato en el mismo valor. No cierres esta ventana.", "route_done": "✅ Grafo de rutas listo", "route_created": "✅ Grafo de rutas creado", "route_err": "Error al crear el grafo: {0}", "d_title": "⚠ Esto va a ocupar espacio y tardar", "d_intro": "Vas a construir el grafo de rutas de {0}.", "d_space": "Espacio estimado: {0} (aproximado, no medido). Disco libre: {1}.", "d_time": "Tiempo: desde minutos en un mapa pequeño hasta horas en un país grande.", "d_cpu": "Usará mucha CPU y memoria RAM mientras dure; el ordenador irá más lento.", "d_once": "Solo se hace una vez. Mantén abierta esta ventana hasta que acabe.", "d_low": "Parece que no hay suficiente espacio libre. Libera disco antes de continuar.", "cancel": "Cancelar", "d_yes": "Entiendo, construir el grafo", "finish": "Terminar configuración", "finish_busy": "Hay una tarea en curso; púlsalo de nuevo para terminar igualmente", "finish_need": "Primero instala un mapa.", "bye_t": "✅ Configuración terminada", "bye": "Ya puedes preguntar a la IA por lugares y rutas. Esta ventana se puede cerrar.", "w_osmium": "Falta «osmium»: sin él no se puede indexar el mapa. Reinstala el plugin para que lo descargue.", "w_tilemaker": "Falta «tilemaker»: la búsqueda y las rutas funcionarán, pero el mapa no tendrá fondo dibujado.", "tree_err": "{0} (¿sin conexión? Si ya hay un mapa instalado puedes terminar.)", "no_map": "Primero hay que tener el mapa descargado.", "tm_title": "Fondo del mapa (tilemaker)", "tm_why": "Dibuja el fondo del mapa. Es opcional: sin él la búsqueda, las rutas y el GPS funcionan igual.", "tm_ok": "✅ tilemaker instalado", "tm_install": "Descargar tilemaker", "tm_skip": "Omitir", "tm_nodl": "No hay descarga disponible para tu sistema ({0}). Instálalo desde el aviso de KASAII («Instalar») o con el gestor de paquetes de tu sistema y vuelve aquí.", "tm_dl": "Descargando… {0} %", "tm_reproc": "Reprocesar el mapa para dibujar el fondo", "tm_skipped": "Omitido. Puedes descargarlo cuando quieras."}, "en": {"title": "Maps · Initial setup", "sub": "Choose the map you want to use offline. It is downloaded only once.", "installed": "Installed maps", "active": "active", "routes": "routes", "s1": "1 · Choose the map", "cont": "Continent", "state": "State / country", "sub_lbl": "Region inside the country (optional · a smaller map is processed much faster)", "prov": "Province (optional)", "prov_ph": "Only used to centre the map", "city": "City or town (optional)", "city_ph": "If empty: the capital", "loading": "Loading…", "pick_cont": "Choose continent…", "pick_state": "Choose state…", "pick_region": "Choose region…", "unavail": "Not available", "whole": "Whole country", "no_own": "(no map of its own)", "dl_size": "Download size: {0} · free disk: {1}", "no_size": "Could not get the size (offline?).", "reuse": "This map is already downloaded: reuse it without downloading again", "go": "Download and install", "s2": "2 · Download and installation", "p_download": "Download the map", "p_places": "Places index", "p_streets": "Streets and paths", "p_admin": "Administrative boundaries", "p_postcodes": "Postal codes", "p_tiles": "Map drawing (tiles)", "resume": "If the download is interrupted, press the button again: it resumes where it stopped.", "downloading": "Downloading… {0} %", "processing": "Processing…", "phase_n": "step {0} of {1}", "installed_ok": "✅ Map installed: {0}", "places_n": "{0} places", "tiles_warn": "Notice: the map background was not generated ({0}). Search and routes still work.", "err": "Error: {0}. You can try again.", "s3": "3 · Routes without Internet (optional)", "s3_hint": "To calculate A→B routes a road graph must be built from the map. It is done once and routes are then calculated offline. You can skip this step and do it later.", "route_btn": "Create routing graph…", "route_na": "The routing library (pyvalhalla) is not installed in this environment; routes will not be available.", "route_ready": "✅ Routing graph already created", "route_building": "Building…", "route_est": "~{0} % (estimated)", "route_info": "Uses {0} · {1}", "route_note": "The percentage is an estimate based on the space the graph takes; Valhalla does not report real progress. It may stay on the same value for a while. Do not close this window.", "route_done": "✅ Routing graph ready", "route_created": "✅ Routing graph created", "route_err": "Error creating the graph: {0}", "d_title": "⚠ This will take space and time", "d_intro": "You are about to build the routing graph of {0}.", "d_space": "Estimated space: {0} (approximate, not measured). Free disk: {1}.", "d_time": "Time: from minutes for a small map to hours for a large country.", "d_cpu": "It will use a lot of CPU and RAM meanwhile; the computer will be slower.", "d_once": "It is done only once. Keep this window open until it finishes.", "d_low": "There seems to be not enough free space. Free some disk before continuing.", "cancel": "Cancel", "d_yes": "I understand, build the graph", "finish": "Finish setup", "finish_busy": "A task is running; press again to finish anyway", "finish_need": "Install a map first.", "bye_t": "✅ Setup finished", "bye": "You can now ask the AI about places and routes. You can close this window.", "w_osmium": "“osmium” is missing: the map cannot be indexed without it. Reinstall the plugin so it downloads it.", "w_tilemaker": "“tilemaker” is missing: search and routes will work, but the map will have no drawn background.", "tree_err": "{0} (offline? If a map is already installed you can finish.)", "no_map": "The map must be downloaded first.", "tm_title": "Map background (tilemaker)", "tm_why": "Draws the map background. Optional: without it search, routes and GPS work the same.", "tm_ok": "✅ tilemaker installed", "tm_install": "Download tilemaker", "tm_skip": "Skip", "tm_nodl": "No download is available for your system ({0}). Install it from the KASAII notice (“Install”) or with your system's package manager and come back here.", "tm_dl": "Downloading… {0} %", "tm_reproc": "Reprocess the map to draw the background", "tm_skipped": "Skipped. You can download it whenever you want."}, "fr": {"title": "Cartes · Configuration initiale", "sub": "Choisissez la carte à utiliser hors ligne. Elle n'est téléchargée qu'une fois.", "installed": "Cartes installées", "active": "actif", "routes": "itinéraires", "s1": "1 · Choisissez la carte", "cont": "Continent", "state": "État / pays", "sub_lbl": "Région dans le pays (facultatif · une carte plus petite se traite bien plus vite)", "prov": "Province (facultatif)", "prov_ph": "Sert seulement à centrer la carte", "city": "Ville ou village (facultatif)", "city_ph": "Si vide : la capitale", "loading": "Chargement…", "pick_cont": "Choisissez le continent…", "pick_state": "Choisissez l'État…", "pick_region": "Choisissez la région…", "unavail": "Indisponible", "whole": "Tout le pays", "no_own": "(pas de carte propre)", "dl_size": "Taille du téléchargement : {0} · disque libre : {1}", "no_size": "Taille indisponible (hors ligne ?).", "reuse": "Cette carte est déjà téléchargée : la réutiliser sans retélécharger", "go": "Télécharger et installer", "s2": "2 · Téléchargement et installation", "p_download": "Télécharger la carte", "p_places": "Index des lieux", "p_streets": "Rues et chemins", "p_admin": "Limites administratives", "p_postcodes": "Codes postaux", "p_tiles": "Dessin de la carte (tuiles)", "resume": "Si le téléchargement s'interrompt, appuyez de nouveau : il reprend où il s'est arrêté.", "downloading": "Téléchargement… {0} %", "processing": "Traitement…", "phase_n": "étape {0} sur {1}", "installed_ok": "✅ Carte installée : {0}", "places_n": "{0} lieux", "tiles_warn": "Attention : le fond de carte n'a pas été généré ({0}). La recherche et les itinéraires fonctionnent quand même.", "err": "Erreur : {0}. Vous pouvez réessayer.", "s3": "3 · Itinéraires sans Internet (facultatif)", "s3_hint": "Pour calculer des itinéraires A→B il faut construire un graphe routier à partir de la carte. C'est fait une seule fois, puis les itinéraires se calculent hors ligne. Vous pouvez passer cette étape et la faire plus tard.", "route_btn": "Créer le graphe d'itinéraires…", "route_na": "La bibliothèque d'itinéraires (pyvalhalla) n'est pas installée ; les itinéraires ne seront pas disponibles.", "route_ready": "✅ Graphe d'itinéraires déjà créé", "route_building": "Construction…", "route_est": "~{0} % (estimation)", "route_info": "Occupe {0} · {1}", "route_note": "Le pourcentage est une estimation basée sur la place occupée par le graphe ; Valhalla n'indique pas l'avancement réel. Il peut rester un moment à la même valeur. Ne fermez pas cette fenêtre.", "route_done": "✅ Graphe d'itinéraires prêt", "route_created": "✅ Graphe d'itinéraires créé", "route_err": "Erreur lors de la création du graphe : {0}", "d_title": "⚠ Cela va occuper de la place et du temps", "d_intro": "Vous allez construire le graphe d'itinéraires de {0}.", "d_space": "Espace estimé : {0} (approximatif, non mesuré). Disque libre : {1}.", "d_time": "Durée : de quelques minutes pour une petite carte à plusieurs heures pour un grand pays.", "d_cpu": "Cela utilisera beaucoup de CPU et de RAM ; l'ordinateur sera plus lent.", "d_once": "Cela ne se fait qu'une fois. Gardez cette fenêtre ouverte jusqu'à la fin.", "d_low": "Il semble ne pas y avoir assez d'espace libre. Libérez du disque avant de continuer.", "cancel": "Annuler", "d_yes": "Je comprends, construire le graphe", "finish": "Terminer la configuration", "finish_busy": "Une tâche est en cours ; appuyez de nouveau pour terminer quand même", "finish_need": "Installez d'abord une carte.", "bye_t": "✅ Configuration terminée", "bye": "Vous pouvez maintenant interroger l'IA sur des lieux et des itinéraires. Vous pouvez fermer cette fenêtre.", "w_osmium": "« osmium » est absent : la carte ne peut pas être indexée sans lui. Réinstallez le plugin pour qu'il le télécharge.", "w_tilemaker": "« tilemaker » est absent : la recherche et les itinéraires fonctionneront, mais la carte n'aura pas de fond dessiné.", "tree_err": "{0} (hors ligne ? Si une carte est déjà installée vous pouvez terminer.)", "no_map": "La carte doit d'abord être téléchargée.", "tm_title": "Fond de carte (tilemaker)", "tm_why": "Dessine le fond de carte. Facultatif : sans lui la recherche, les itinéraires et le GPS fonctionnent pareil.", "tm_ok": "✅ tilemaker installé", "tm_install": "Télécharger tilemaker", "tm_skip": "Ignorer", "tm_nodl": "Aucun téléchargement n'est disponible pour votre système ({0}). Installez-le depuis l'avis de KASAII (« Installer ») ou avec le gestionnaire de paquets, puis revenez ici.", "tm_dl": "Téléchargement… {0} %", "tm_reproc": "Retraiter la carte pour dessiner le fond", "tm_skipped": "Ignoré. Vous pouvez le télécharger quand vous voulez."}, "it": {"title": "Mappe · Configurazione iniziale", "sub": "Scegli la mappa da usare offline. Viene scaricata una sola volta.", "installed": "Mappe installate", "active": "attivo", "routes": "percorsi", "s1": "1 · Scegli la mappa", "cont": "Continente", "state": "Stato / paese", "sub_lbl": "Regione nel paese (facoltativo · una mappa più piccola si elabora molto più in fretta)", "prov": "Provincia (facoltativo)", "prov_ph": "Serve solo a centrare la mappa", "city": "Città o paese (facoltativo)", "city_ph": "Se vuoto: la capitale", "loading": "Caricamento…", "pick_cont": "Scegli il continente…", "pick_state": "Scegli lo stato…", "pick_region": "Scegli la regione…", "unavail": "Non disponibile", "whole": "Tutto il paese", "no_own": "(senza mappa propria)", "dl_size": "Dimensione del download: {0} · disco libero: {1}", "no_size": "Impossibile ottenere la dimensione (offline?).", "reuse": "Questa mappa è già scaricata: riutilizzarla senza scaricare di nuovo", "go": "Scarica e installa", "s2": "2 · Download e installazione", "p_download": "Scaricare la mappa", "p_places": "Indice dei luoghi", "p_streets": "Strade e sentieri", "p_admin": "Confini amministrativi", "p_postcodes": "Codici postali", "p_tiles": "Disegno della mappa (tessere)", "resume": "Se il download si interrompe, premi di nuovo il pulsante: riprende da dove si era fermato.", "downloading": "Download in corso… {0} %", "processing": "Elaborazione…", "phase_n": "fase {0} di {1}", "installed_ok": "✅ Mappa installata: {0}", "places_n": "{0} luoghi", "tiles_warn": "Avviso: lo sfondo della mappa non è stato generato ({0}). Ricerca e percorsi funzionano comunque.", "err": "Errore: {0}. Puoi riprovare.", "s3": "3 · Percorsi senza Internet (facoltativo)", "s3_hint": "Per calcolare i percorsi A→B occorre costruire un grafo stradale dalla mappa. Si fa una sola volta, poi i percorsi si calcolano offline. Puoi saltare questo passo e farlo più tardi.", "route_btn": "Crea grafo dei percorsi…", "route_na": "La libreria dei percorsi (pyvalhalla) non è installata; i percorsi non saranno disponibili.", "route_ready": "✅ Grafo dei percorsi già creato", "route_building": "Costruzione…", "route_est": "~{0} % (stima)", "route_info": "Occupa {0} · {1}", "route_note": "La percentuale è una stima basata sullo spazio occupato dal grafo; Valhalla non indica l'avanzamento reale. Può restare a lungo sullo stesso valore. Non chiudere questa finestra.", "route_done": "✅ Grafo dei percorsi pronto", "route_created": "✅ Grafo dei percorsi creato", "route_err": "Errore nella creazione del grafo: {0}", "d_title": "⚠ Occuperà spazio e richiederà tempo", "d_intro": "Stai per costruire il grafo dei percorsi di {0}.", "d_space": "Spazio stimato: {0} (approssimativo, non misurato). Disco libero: {1}.", "d_time": "Tempo: da minuti per una mappa piccola a ore per un paese grande.", "d_cpu": "Userà molta CPU e RAM nel frattempo; il computer sarà più lento.", "d_once": "Si fa una sola volta. Tieni aperta questa finestra fino alla fine.", "d_low": "Sembra non esserci abbastanza spazio libero. Libera disco prima di continuare.", "cancel": "Annulla", "d_yes": "Ho capito, costruisci il grafo", "finish": "Termina configurazione", "finish_busy": "Un'attività è in corso; premi di nuovo per terminare comunque", "finish_need": "Installa prima una mappa.", "bye_t": "✅ Configurazione terminata", "bye": "Ora puoi chiedere all'IA luoghi e percorsi. Puoi chiudere questa finestra.", "w_osmium": "Manca «osmium»: senza di esso la mappa non può essere indicizzata. Reinstalla il plugin perché lo scarichi.", "w_tilemaker": "Manca «tilemaker»: ricerca e percorsi funzioneranno, ma la mappa non avrà lo sfondo disegnato.", "tree_err": "{0} (offline? Se una mappa è già installata puoi terminare.)", "no_map": "Prima serve la mappa scaricata.", "tm_title": "Sfondo della mappa (tilemaker)", "tm_why": "Disegna lo sfondo della mappa. Facoltativo: senza di esso ricerca, percorsi e GPS funzionano uguale.", "tm_ok": "✅ tilemaker installato", "tm_install": "Scarica tilemaker", "tm_skip": "Salta", "tm_nodl": "Nessun download disponibile per il tuo sistema ({0}). Installalo dall'avviso di KASAII («Installa») o con il gestore di pacchetti e torna qui.", "tm_dl": "Download in corso… {0} %", "tm_reproc": "Rielabora la mappa per disegnare lo sfondo", "tm_skipped": "Saltato. Puoi scaricarlo quando vuoi."}};
+const q=new URLSearchParams(location.search);
+const norm=v=>{v=String(v||"").toLowerCase().slice(0,2);return TR[v]?v:null};
+let LANG=norm(q.get("lang"))||norm(navigator.language)||"en";
+const tt=(k,...a)=>{let s=(TR[LANG]&&TR[LANG][k])||TR.en[k]||k;a.forEach((x,i)=>s=s.replace("{"+i+"}",x));return s};
+function applyI18n(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tt(e.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=tt(e.dataset.ph));
+  document.title=tt("title");
+}
+function applyTheme(t){document.documentElement.classList.toggle("light",t==="light")}
+applyTheme(q.get("theme"));
+if(q.get("embed"))document.body.classList.add("embed");
+window.addEventListener("message",e=>{
+  const d=e.data||{};
+  if(d.type==="kasaii:theme")applyTheme(d.theme);
+  if(d.type==="kasaii:lang"&&norm(d.lang)){LANG=norm(d.lang);applyI18n();rebuildDynamic()}
+});
+
+const $=id=>document.getElementById(id);
+const hum=n=>{if(!n)return"?";const u=["B","KB","MB","GB","TB"];let i=0;n=+n;while(n>=1000&&i<4){n/=1000;i++}return(i>1?n.toFixed(1):n.toFixed(0))+" "+u[i]};
+const dur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+" h ":"")+m+" min "+(s%60)+" s"};
+async function api(path,opt={}){
+  let r,j;
+  try{
+    r=await fetch("/setup/api/"+path,{...opt,headers:{"Content-Type":"application/json","X-Kasaii-Lang":LANG}});
+    j=await r.json().catch(()=>({}));
+  }catch(e){return {error:String(e)}}
+  if(!r.ok&&!j.error)j.error="Error "+r.status;
+  return j;
+}
+let info={},cur=null,poll=null,rpoll=null,curName="",busy=false,confirmFinish=false;
+function rebuildDynamic(){if(info.maps)renderInstalled();pickChanged&&pickChanged()}
+
+function opts(sel,items,ph){
+  sel.innerHTML="";
+  if(ph){const o=document.createElement("option");o.value="";o.textContent=ph;sel.appendChild(o)}
+  items.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name+(x.has_pbf?"":" "+tt("no_own"));o.dataset.pbf=x.has_pbf?1:0;o.dataset.kids=x.has_children?1:0;sel.appendChild(o)});
+}
+function warn(t,cls){const d=document.createElement("div");d.className="msg "+(cls||"warn");d.textContent=t;$("warns").appendChild(d)}
+function renderInstalled(){
+  if(!info.maps||!info.maps.length)return;
+  $("installed").hidden=false;
+  $("installed-list").innerHTML=info.maps.map(m=>`<div class="mapitem"><span>${esc(m.name)}${m.active?'<span class="badge ok">'+tt("active")+'</span>':''}${m.has_routing?'<span class="badge ok">'+tt("routes")+'</span>':''}</span><span>${hum(m.size_bytes)}</span></div>`).join("");
+}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function init(){
+  applyI18n();
+  opts($("cont"),[],tt("loading"));
+  info=await api("info");
+  if(info.error){warn(info.error,"bad");return}
+  if(!info.tools.osmium)warn(tt("w_osmium"),"bad");
+  if(!info.tools.tilemaker)warn(tt("w_tilemaker"));
+  renderInstalled();loadTools();
+  const t=await api("tree");
+  if(t.error){warn(tt("tree_err",t.error),"bad");opts($("cont"),[],tt("unavail"));return}
+  opts($("cont"),t.items,tt("pick_cont"));
+}
+$("cont").onchange=async()=>{
+  const v=$("cont").value;$("state").disabled=true;$("subwrap").classList.add("hidden");pickChanged();
+  if(!v)return;
+  const t=await api("tree?parent="+encodeURIComponent(v));
+  opts($("state"),t.items||[],tt("pick_state"));$("state").disabled=false;
+};
+$("state").onchange=async()=>{
+  const v=$("state").value;$("subwrap").classList.add("hidden");pickChanged();
+  if(!v)return;
+  const o=$("state").selectedOptions[0];
+  if(o.dataset.kids==="1"){
+    const t=await api("tree?parent="+encodeURIComponent(v));
+    const own=o.dataset.pbf==="1"?[{id:v,name:tt("whole")+" ("+o.textContent+")",has_pbf:true}]:[];
+    opts($("sub"),own.concat(t.items||[]),o.dataset.pbf==="1"?null:tt("pick_region"));
+    $("subwrap").classList.remove("hidden");
+  }
+  pickChanged();
+};
+$("sub").onchange=pickChanged;
+function region(){return !$("subwrap").classList.contains("hidden")&&$("sub").value?$("sub").value:$("state").value}
+function regionName(){
+  if(!$("subwrap").classList.contains("hidden")&&$("sub").value)return $("sub").selectedOptions[0].textContent;
+  return $("state").selectedOptions[0]?$("state").selectedOptions[0].textContent:"";
+}
+async function pickChanged(){
+  const r=region();$("go").disabled=!r||busy;$("sizeinfo").innerHTML="&nbsp;";$("reuse-wrap").style.display="none";
+  if(!r)return;
+  const s=await api("size?region="+encodeURIComponent(r));
+  if(r!==region())return;
+  $("sizeinfo").textContent=s.bytes?tt("dl_size",hum(s.bytes),hum(info.disk_free)):tt("no_size");
+  if(s.pbf_exists)$("reuse-wrap").style.display="block";
+}
+
+// ---------- descarga ----------
+const ORDER=["download","places","streets2","admin","postcodes","tiles"];
+const PH={streets2:"streets"};
+$("go").onclick=async()=>{
+  const r=region();if(!r)return;
+  $("maperr").classList.add("hidden");
+  const res=await api("download",{method:"POST",body:JSON.stringify({region:r,province:$("prov").value,city:$("city").value,reuse:$("reuse").checked&&$("reuse-wrap").style.display!=="none"})});
+  if(!res.ok){$("maperr").textContent=res.error||"?";$("maperr").classList.remove("hidden");$("prog").classList.remove("hidden");return}
+  cur=res.id;curName=regionName();busy=true;$("go").disabled=true;
+  $("prog").classList.remove("hidden");$("routecard").classList.add("hidden");
+  clearInterval(poll);poll=setInterval(tick,1000);tick();
+};
+const phaseIdx=p=>{p=PH[p]?"streets":p;const O=["download","places","streets","admin","postcodes","tiles"];return O.indexOf(p)};
+function setSteps(phase,done){
+  const i=phaseIdx(phase);
+  document.querySelectorAll("#steps li").forEach(li=>{
+    const k=phaseIdx(li.dataset.p);
+    li.className=done||k<i?"ok":k===i?"on":"";
+  });
+}
+async function tick(){
+  if(!cur)return;
+  const s=await api("status?id="+encodeURIComponent(cur));
+  const m=s.map||{},bar=$("bar"),fill=$("barfill");
+  if(m.status==="downloading"||m.status==="starting"){
+    const p=m.progress||0;bar.className="bar";fill.style.width=(p*0.6)+"%";
+    $("bar-left").textContent=tt("downloading",p);
+    $("bar-right").textContent=m.total?hum(m.downloaded)+" / "+hum(m.total):"";
+    setSteps("download");
+  }else if(m.status==="processing"){
+    bar.className="bar busy";
+    const ph=m.phase||"places",i=phaseIdx(ph);
+    fill.style.width=(60+Math.max(0,i-1)*8+4)+"%";
+    const li=document.querySelector('#steps li[data-p="'+(ph==="streets"?"streets":ph)+'"]')||document.querySelector('#steps li[data-p="streets"]');
+    $("bar-left").textContent=(i>=0&&li&&ph!=="routing"?li.textContent:tt("processing"));
+    $("bar-right").textContent=tt("phase_n",Math.max(i,1),ORDER.length);
+    setSteps(ph);
+  }else if(m.status==="done"){
+    clearInterval(poll);busy=false;$("go").disabled=!region();
+    bar.className="bar done";fill.style.width="100%";setSteps("tiles",true);
+    $("bar-left").textContent=tt("installed_ok",curName);$("bar-right").textContent=m.places?tt("places_n",m.places):"";
+    if(m.tiles_warning){$("maperr").textContent=tt("tiles_warn",m.tiles_warning);$("maperr").classList.remove("hidden")}
+    info=await api("info");renderInstalled();
+    showRouting();
+  }else if(m.status==="error"){
+    clearInterval(poll);busy=false;$("go").disabled=false;bar.className="bar err";
+    $("maperr").textContent=tt("err",m.error||"?");$("maperr").classList.remove("hidden");
+  }
+}
+
+// ---------- rutas ----------
+function showRouting(){
+  $("routecard").classList.remove("hidden");
+  const na=$("route-na");
+  if(!info.routing_available){na.textContent=tt("route_na");na.classList.remove("hidden");$("route-btn").disabled=true}
+  else{na.classList.add("hidden");$("route-btn").disabled=false}
+  api("status?id="+encodeURIComponent(cur)).then(s=>{if(s.routing&&s.routing.ready){$("route-btn").disabled=true;$("route-btn").textContent=tt("route_ready")}});
+}
+$("route-btn").onclick=async()=>{
+  info=await api("info");
+  const s=await api("size?region="+encodeURIComponent(cur));
+  const est=(s.bytes||0)*(info.routing_factor||1.5);
+  $("d-intro").textContent=tt("d_intro",curName);
+  $("d-space").textContent=tt("d_space",est?"≈ "+hum(est):"GB",hum(info.disk_free));
+  const low=est&&info.disk_free<est*1.5;
+  $("d-low").classList.toggle("hidden",!low);
+  if(low)$("d-low").textContent=tt("d_low");
+  $("dlg").showModal();
+};
+$("d-no").onclick=()=>$("dlg").close();
+$("d-yes").onclick=async()=>{
+  $("dlg").close();$("rerr").classList.add("hidden");
+  const r=await api("routing",{method:"POST",body:JSON.stringify({id:cur})});
+  if(!r.ok){$("rerr").textContent=r.error==="no_map"?tt("no_map"):r.error;$("rerr").classList.remove("hidden");return}
+  $("route-btn").disabled=true;$("route-prog").classList.remove("hidden");busy=true;
+  clearInterval(rpoll);rpoll=setInterval(rtick,1500);rtick();
+};
+async function rtick(){
+  const s=await api("status?id="+encodeURIComponent(cur));const r=s.routing||{};
+  const bar=$("rbar"),fill=$("rbarfill");
+  if(r.status==="running"){
+    bar.className="bar busy";fill.style.width=Math.max(3,r.progress||0)+"%";
+    $("rstage").textContent=(r.stage||tt("route_building"))+(r.progress?" · "+tt("route_est",r.progress):"");
+    $("rinfo").textContent=tt("route_info",hum(r.size),dur(r.elapsed||0));
+  }else if(r.status==="done"){
+    clearInterval(rpoll);busy=false;bar.className="bar done";fill.style.width="100%";
+    $("rstage").textContent=tt("route_done");$("rinfo").textContent="";
+    $("route-btn").textContent=tt("route_created");
+  }else if(r.status==="error"){
+    clearInterval(rpoll);busy=false;bar.className="bar err";
+    $("rerr").textContent=tt("route_err",r.error);$("rerr").classList.remove("hidden");$("route-btn").disabled=false;
+  }
+}
+
+// ---------- fin ----------
+$("finish").onclick=async()=>{
+  if(busy&&!confirmFinish){confirmFinish=true;$("finish-msg").textContent=tt("finish_busy");return}
+  const r=await api("finish",{method:"POST",body:"{}"});
+  if(!r.ok){$("finish-msg").textContent=r.error==="no_map"?tt("finish_need"):r.error;return}
+  document.querySelectorAll("main > section, #warns").forEach(e=>e.classList.add("hidden"));
+  $("bye").classList.remove("hidden");
+  try{window.parent.postMessage({type:"kasaii:setup-done"},"*")}catch(e){}
+};
+
+// ---------- tilemaker (opcional) ----------
+let tmPoll=null,tmInfo=null;
+async function loadTools(){
+  const t=await api("tools");if(t.error||!t.tilemaker)return;tmInfo=t;const tm=t.tilemaker;
+  const card=$("toolcard");card.hidden=false;
+  const msg=$("tm-msg");msg.className="msg warn hidden";
+  ["tm-install","tm-skip","tm-reproc"].forEach(i=>$(i).classList.add("hidden"));
+  if(tm.present){
+    msg.textContent=tt("tm_ok");msg.className="msg";msg.style.borderColor="var(--ok)";
+    if((t.maps_without_tiles||[]).length)$("tm-reproc").classList.remove("hidden");
+  }else if(tm.status==="running"){
+    $("tmbar").classList.remove("hidden");$("tmfill").style.width=(tm.progress||0)+"%";
+    msg.textContent=tt("tm_dl",tm.progress||0);msg.className="msg warn";
+  }else if(tm.skipped){
+    msg.textContent=tt("tm_skipped");msg.className="msg warn";$("tm-install").classList.toggle("hidden",!tm.downloadable);
+  }else if(tm.downloadable){
+    $("tm-install").classList.remove("hidden");$("tm-skip").classList.remove("hidden");
+    if(tm.status==="error"){msg.textContent=tm.error;msg.className="msg bad"}
+  }else{
+    msg.textContent=tt("tm_nodl",tm.platform);msg.className="msg warn";$("tm-skip").classList.remove("hidden");
+  }
+  if(tm.present||tm.status!=="running")$("tmbar").classList.add("hidden");
+  if(tm.status==="running"&&!tmPoll)tmPoll=setInterval(loadTools,1200);
+  if(tm.status!=="running"&&tmPoll){clearInterval(tmPoll);tmPoll=null}
+}
+$("tm-install").onclick=async()=>{await api("tools/install",{method:"POST",body:"{}"});loadTools()};
+$("tm-skip").onclick=async()=>{await api("tools/skip",{method:"POST",body:JSON.stringify({skip:true})});loadTools()};
+$("tm-reproc").onclick=async()=>{
+  const id=(tmInfo.maps_without_tiles||[])[0];if(!id)return;
+  const r=await api("reprocess",{method:"POST",body:JSON.stringify({id})});
+  if(!r.ok){$("tm-msg").textContent=r.error||"?";$("tm-msg").className="msg bad";return}
+  cur=id;curName=id;busy=true;$("prog").classList.remove("hidden");$("routecard").classList.add("hidden");
+  clearInterval(poll);poll=setInterval(async()=>{await tick();if(!busy){clearInterval(poll);loadTools()}},1000);tick();
+};
+window.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue=""}});
+init();
+</script>
+</body>
+</html>

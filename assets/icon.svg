@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Maps">
+  <rect width="128" height="128" rx="26" fill="#1a2332"/>
+  <path d="M18 40l30-12 32 12 30-12v60l-30 12-32-12-30 12z" fill="#234531"/>
+  <path d="M48 28v60M80 40v60" stroke="#8b9bb4" stroke-width="3" fill="none"/>
+  <path d="M26 86c14-4 22-18 36-20s24 8 40-10" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="1 0"/>
+  <path d="M64 20a16 16 0 0 1 16 16c0 12-16 30-16 30S48 48 48 36a16 16 0 0 1 16-16z" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+  <circle cx="64" cy="36" r="6" fill="#fff"/>
+</svg>

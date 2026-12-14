@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "id": "maps",
+  "version": "1.2.0",
+  "name": {
+    "es": "Mapas",
+    "en": "Maps",
+    "fr": "Cartes",
+    "it": "Mappe"
+  },
+  "summary": {
+    "es": "Mapas sin conexión: busca lugares, calcula rutas A→B y usa tu GPS USB.",
+    "en": "Offline maps: find places, calculate A→B routes and use your USB GPS.",
+    "fr": "Cartes hors ligne : trouvez des lieux, calculez des itinéraires A→B et utilisez votre GPS USB.",
+    "it": "Mappe offline: trova luoghi, calcola percorsi A→B e usa il tuo GPS USB."
+  },
+  "description": {
+    "es": "Mapas de OpenStreetMap que funcionan sin Internet. Elige un país o región (Geofabrik) en la configuración inicial y la IA podrá buscar lugares, calles y caminos, calcular rutas en coche, a pie o en bici, leer tu receptor GPS USB (GPS/GLONASS/Galileo) y enseñarte el resultado en un mapa junto al chat. Tú también puedes buscar A y B en el mapa, arrastrar la ruta para evitar una calle y copiarla al chat.",
+    "en": "OpenStreetMap maps that work without Internet. Pick a country or region (Geofabrik) in the initial setup and the AI can find places, streets and tracks, calculate routes by car, on foot or by bike, read your USB GPS receiver (GPS/GLONASS/Galileo) and show the result on a map next to the chat. You can also search A and B on the map, drag the route to avoid a street and copy it into the chat.",
+    "fr": "Cartes OpenStreetMap qui fonctionnent sans Internet. Choisissez un pays ou une région (Geofabrik) lors de la configuration initiale et l'IA pourra chercher des lieux, rues et chemins, calculer des itinéraires en voiture, à pied ou à vélo, lire votre récepteur GPS USB (GPS/GLONASS/Galileo) et afficher le résultat sur une carte à côté du chat. Vous pouvez aussi chercher A et B sur la carte, faire glisser l'itinéraire pour éviter une rue et le copier dans le chat.",
+    "it": "Mappe OpenStreetMap che funzionano senza Internet. Scegli un paese o una regione (Geofabrik) nella configurazione iniziale e l'IA potrà cercare luoghi, strade e sentieri, calcolare percorsi in auto, a piedi o in bici, leggere il tuo ricevitore GPS USB (GPS/GLONASS/Galileo) e mostrare il risultato su una mappa accanto alla chat. Puoi anche cercare A e B sulla mappa, trascinare il percorso per evitare una strada e copiarlo nella chat."
+  },
+  "emoji": "🗺️",
+  "icon": "assets/icon.svg",
+  "category": "utilities",
+  "tools": [
+    {
+      "name": "search_places",
+      "description": {
+        "es": "Busca lugares, calles y caminos por nombre.",
+        "en": "Search places, streets and tracks by name.",
+        "fr": "Cherche des lieux, rues et chemins par nom.",
+        "it": "Cerca luoghi, strade e sentieri per nome."
+      },
+      "examples": {
+        "es": [
+          "Busca farmacias en Llíria",
+          "¿Dónde está la calle Mayor de Tielmes?"
+        ],
+        "en": [
+          "Find pharmacies in Llíria",
+          "Where is Main Street in Tielmes?"
+        ],
+        "fr": [
+          "Cherche les pharmacies à Llíria",
+          "Où est la rue principale de Tielmes ?"
+        ],
+        "it": [
+          "Cerca le farmacie a Llíria",
+          "Dov'è la via principale di Tielmes?"
+        ]
+      }
+    },
+    {
+      "name": "route",
+      "description": {
+        "es": "Calcula una ruta A→B sin conexión (coche, a pie, bici).",
+        "en": "Calculate an offline A→B route (car, on foot, bike).",
+        "fr": "Calcule un itinéraire A→B hors ligne (voiture, à pied, vélo).",
+        "it": "Calcola un percorso A→B offline (auto, a piedi, bici)."
+      },
+      "examples": {
+        "es": [
+          "Ruta a pie de la plaza a la estación",
+          "¿Cómo voy en bici de Llíria a Benissanó?"
+        ],
+        "en": [
+          "Walking route from the square to the station",
+          "How do I cycle from Llíria to Benissanó?"
+        ],
+        "fr": [
+          "Itinéraire à pied de la place à la gare",
+          "Comment aller à vélo de Llíria à Benissanó ?"
+        ],
+        "it": [
+          "Percorso a piedi dalla piazza alla stazione",
+          "Come vado in bici da Llíria a Benissanó?"
+        ]
+      }
+    },
+    {
+      "name": "show_on_map",
+      "description": {
+        "es": "Enseña lugares en el mapa que ves junto al chat.",
+        "en": "Show places on the map next to the chat.",
+        "fr": "Affiche des lieux sur la carte à côté du chat.",
+        "it": "Mostra luoghi sulla mappa accanto alla chat."
+      },
+      "examples": {
+        "es": [
+          "Enséñame el ayuntamiento en el mapa"
+        ],
+        "en": [
+          "Show me the town hall on the map"
+        ],
+        "fr": [
+          "Montre-moi la mairie sur la carte"
+        ],
+        "it": [
+          "Mostrami il municipio sulla mappa"
+        ]
+      }
+    },
+    {
+      "name": "gps_position",
+      "description": {
+        "es": "Lee tu posición del receptor GPS USB.",
+        "en": "Read your position from the USB GPS receiver.",
+        "fr": "Lit votre position depuis le récepteur GPS USB.",
+        "it": "Legge la tua posizione dal ricevitore GPS USB."
+      },
+      "examples": {
+        "es": [
+          "¿Dónde estoy ahora?"
+        ],
+        "en": [
+          "Where am I now?"
+        ],
+        "fr": [
+          "Où suis-je maintenant ?"
+        ],
+        "it": [
+          "Dove mi trovo adesso?"
+        ]
+      }
+    },
+    {
+      "name": "describe_point",
+      "description": {
+        "es": "Dice qué hay en unas coordenadas (calle, pueblo, municipio, código postal).",
+        "en": "Tells what is at some coordinates (street, town, municipality, postcode).",
+        "fr": "Indique ce qui se trouve à des coordonnées (rue, village, commune, code postal).",
+        "it": "Dice cosa c'è a certe coordinate (strada, paese, comune, CAP)."
+      },
+      "examples": {
+        "es": [
+          "¿Qué hay en 39.62, -0.60?"
+        ],
+        "en": [
+          "What is at 39.62, -0.60?"
+        ],
+        "fr": [
+          "Qu'y a-t-il à 39.62, -0.60 ?"
+        ],
+        "it": [
+          "Cosa c'è a 39.62, -0.60?"
+        ]
+      }
+    },
+    {
+      "name": "download_map",
+      "description": {
+        "es": "Descarga otro mapa de Geofabrik.",
+        "en": "Download another map from Geofabrik.",
+        "fr": "Télécharge une autre carte depuis Geofabrik.",
+        "it": "Scarica un'altra mappa da Geofabrik."
+      },
+      "examples": {
+        "es": [
+          "Descarga el mapa de Portugal"
+        ],
+        "en": [
+          "Download the map of Portugal"
+        ],
+        "fr": [
+          "Télécharge la carte du Portugal"
+        ],
+        "it": [
+          "Scarica la mappa del Portogallo"
+        ]
+      }
+    }
+  ],
+  "requirements": {
+    "os": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "ram_gb": 4,
+    "disk_gb": 1,
+    "disk_after_setup_gb": 8,
+    "programs": [
+      {
+        "name": "python3",
+        "bundled": false
+      },
+      {
+        "name": "osmium-tool",
+        "bundled": true
+      },
+      {
+        "name": "tilemaker",
+        "bundled": false,
+        "optional": true,
+        "why": {
+          "es": "Dibuja el fondo del mapa",
+          "en": "Draws the map background",
+          "fr": "Dessine le fond de carte",
+          "it": "Disegna lo sfondo della mappa"
+        },
+        "check": [
+          "tilemaker",
+          "--help"
+        ],
+        "apt": [
+          "tilemaker"
+        ],
+        "dnf": [
+          "tilemaker"
+        ],
+        "download": {
+          "windows": "https://github.com/systemed/tilemaker/releases/download/v3.0.0/tilemaker-windows.zip"
+        }
+      }
+    ]
+  },
+  "setup": {
+    "needed": true,
+    "summary": {
+      "es": "Elige y descarga tu país o región (de unos MB a varios GB) y, si quieres, crea el grafo de rutas sin conexión.",
+      "en": "Choose and download your country or region (from a few MB to several GB) and, if you want, build the offline routing graph.",
+      "fr": "Choisissez et téléchargez votre pays ou région (de quelques Mo à plusieurs Go) et, si vous voulez, créez le graphe d'itinéraires hors ligne.",
+      "it": "Scegli e scarica il tuo paese o regione (da pochi MB a vari GB) e, se vuoi, crea il grafo dei percorsi offline."
+    }
+  },
+  "permissions": {
+    "network": {
+      "es": "Solo durante la configuración: descarga mapas de download.geofabrik.de y paquetes de instalación (PyPI, conda-forge). Después funciona sin conexión.",
+      "en": "Only during setup: downloads maps from download.geofabrik.de and install packages (PyPI, conda-forge). Afterwards it works offline.",
+      "fr": "Seulement pendant la configuration : télécharge des cartes depuis download.geofabrik.de et des paquets d'installation (PyPI, conda-forge). Ensuite il fonctionne hors ligne.",
+      "it": "Solo durante la configurazione: scarica mappe da download.geofabrik.de e pacchetti di installazione (PyPI, conda-forge). Poi funziona offline."
+    },
+    "devices": {
+      "es": "Puertos serie USB (solo lectura) para el receptor GPS.",
+      "en": "USB serial ports (read-only) for the GPS receiver.",
+      "fr": "Ports série USB (lecture seule) pour le récepteur GPS.",
+      "it": "Porte seriali USB (sola lettura) per il ricevitore GPS."
+    },
+    "files": {
+      "es": "Solo su carpeta de instalación (data/).",
+      "en": "Only its own install folder (data/).",
+      "fr": "Seulement son dossier d'installation (data/).",
+      "it": "Solo la propria cartella di installazione (data/)."
+    }
+  },
+  "data": [
+    "data/"
+  ],
+  "install": {
+    "posix": [
+      "bash",
+      "install.sh",
+      "--home",
+      "{target}",
+      "--no-service",
+      "-y"
+    ],
+    "windows": [
+      "powershell",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "install.ps1",
+      "-Target",
+      "{target}",
+      "-NoService"
+    ]
+  },
+  "homepage": "https://github.com/maxlinux2000/mcp-maps",
+  "license": "GPL-3.0-or-later"
+}

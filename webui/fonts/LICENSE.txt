@@ -1,0 +1,3 @@
+Glyphs PBF de "Noto Sans Regular" (Google, SIL Open Font License 1.1, https://openfontlicense.org),
+generados con maplibre/font-maker y tomados de https://github.com/protomaps/basemaps-assets.
+Rangos incluidos: latín básico y extendido (0-767), latín adicional (7680-7935) y puntuación (8192-8447).

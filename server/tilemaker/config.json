@@ -1,0 +1,23 @@
+{
+  "layers": {
+    "landuse":        { "minzoom": 5,  "maxzoom": 14, "simplify_below": 13, "simplify_level": 0.0003, "simplify_ratio": 2 },
+    "water":          { "minzoom": 0,  "maxzoom": 14, "simplify_below": 13, "simplify_level": 0.0003, "simplify_ratio": 2 },
+    "waterway":       { "minzoom": 8,  "maxzoom": 14, "simplify_below": 12, "simplify_level": 0.0003 },
+    "coastline":      { "minzoom": 0,  "maxzoom": 14, "simplify_below": 12, "simplify_level": 0.0003 },
+    "transportation": { "minzoom": 4,  "maxzoom": 14, "simplify_below": 13, "simplify_level": 0.0003 },
+    "road_name":      { "minzoom": 9,  "maxzoom": 14 },
+    "building":       { "minzoom": 13, "maxzoom": 14 },
+    "boundary":       { "minzoom": 0,  "maxzoom": 14, "simplify_below": 12, "simplify_level": 0.0003 }
+  },
+  "settings": {
+    "minzoom": 0,
+    "maxzoom": 14,
+    "basezoom": 14,
+    "include_ids": false,
+    "combine_below": 12,
+    "name": "mcp-maps",
+    "version": "1.0",
+    "description": "Teselas vectoriales offline generadas con tilemaker",
+    "compress": "gzip"
+  }
+}
