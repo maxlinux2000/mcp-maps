@@ -141,12 +141,25 @@ def _install(name: str, lang: str) -> None:
         os.replace(str(out) + ".part", out)
         if not config.IS_WINDOWS:
             out.chmod(0o755)
+        if config.IS_WINDOWS and name == "tilemaker" and _missing_vcredist(out):
+            out.unlink(missing_ok=True)
+            raise RuntimeError(i18n.t("vcredist"))
         _finish(name)
     except Exception as e:
         logger.warning("No se pudo instalar %s: %s", name, e)
         _set(name, status="error", error=str(e))
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def _missing_vcredist(exe: Path) -> bool:
+    """True si el .exe no arranca porque falta MSVCP140/VCRUNTIME140 (STATUS_DLL_NOT_FOUND, 0xC0000135)."""
+    import subprocess
+    try:
+        r = subprocess.run([str(exe), "--help"], stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        return r.returncode in (0xC0000135, -1073741515, 3221225781)
+    except Exception:
+        return False
 
 
 def micromamba_path() -> Path:
@@ -173,6 +186,11 @@ def _install_osmium(name: str, lang: str) -> None:
         r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
         if r.returncode != 0 or not config.find_tool("osmium"):
             raise RuntimeError(((r.stderr or r.stdout) or "").strip()[-300:] or "conda-forge")
+        try:                                           # la caché de paquetes (~34 MB) ya no hace falta
+            subprocess.run([str(mm), "clean", "-a", "-y"], env=env, stdin=subprocess.DEVNULL,
+                           capture_output=True, timeout=300)
+        except Exception:
+            pass
         _finish(name)
     except Exception as e:
         logger.warning("No se pudo instalar osmium: %s", e)

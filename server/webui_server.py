@@ -39,6 +39,7 @@ import i18n
 import map_manager
 import osm_engine
 import routing
+import security
 import setup_routes
 import viewer_state
 from config import load_config, ensure_dirs, PROJECT_ROOT
@@ -52,7 +53,7 @@ CFG_KEY = web.AppKey("cfg", dict)
 # CORS
 # --------------------------------------------------------------------------
 def origin_allowed(origin: str, cfg: dict) -> bool:
-    return any(fnmatch.fnmatch(origin, pat) for pat in cfg.get("cors_origins", []))
+    return security.origin_ok(origin, cfg)
 
 
 async def _add_cors(request: Request, response: web.StreamResponse) -> None:
@@ -431,7 +432,7 @@ async def index(request: Request) -> Response:
 
 def create_webui_app(cfg: dict | None = None) -> web.Application:
     cfg = cfg or load_config()
-    app = web.Application(middlewares=[lang_middleware])
+    app = web.Application(middlewares=[security.origin_guard, lang_middleware])
     app[CFG_KEY] = cfg
     app.on_response_prepare.append(_add_cors)
     app.on_response_prepare.append(_no_cache)

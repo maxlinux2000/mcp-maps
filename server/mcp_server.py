@@ -32,6 +32,7 @@ import i18n
 import map_manager
 import osm_engine
 import routing
+import security
 import viewer_state
 import webui_server
 from config import (load_config, ensure_dirs, find_free_pair, port_free, save_ports, ensure_mcp_json)
@@ -466,7 +467,7 @@ async def _handle_rpc(msg: dict):
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "mcp-maps", "version": "1.2.0"},
+                   "serverInfo": {"name": "mcp-maps", "version": "1.2.1"},
                    "instructions": INSTRUCTIONS})
     if method == "ping":
         return ok({})
@@ -551,7 +552,7 @@ async def auth_middleware(request: Request, handler):
 
 
 def create_mcp_app(cfg: dict) -> web.Application:
-    app = web.Application(middlewares=[auth_middleware])
+    app = web.Application(middlewares=[security.origin_guard, auth_middleware])
     app["cfg"] = cfg
     app.router.add_get("/health", handle_health)
     app.router.add_get("/mcp/tools", handle_tools_list)

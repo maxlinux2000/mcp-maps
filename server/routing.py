@@ -73,7 +73,7 @@ def _binary(valhalla, name: str) -> str:
         return str(exe)
     found = shutil.which(name)
     if not found:
-        raise RuntimeError(f"No se encuentra {name} (pip install pyvalhalla)")
+        raise RuntimeError(i18n.t("rt_unavailable"))
     return found
 
 

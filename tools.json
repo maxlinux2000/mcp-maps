@@ -1,7 +1,7 @@
 {
-  "_comment": "Programas que se descargan en la configuración inicial (nunca en la instalación): versión fija y sha256 comprobado. tilemaker de Linux/macOS: binarios de la release 'tilemaker-3.0.0' de mcp-maps (los compila .github/workflows/build-tilemaker.yml); copia sus hashes de SHA256SUMS aquí. Sin sha256 no se descarga.",
+  "_comment": "Programas que se descargan en la configuración inicial (nunca en la instalación): versión fija y sha256 comprobado. tilemaker de Linux/macOS: binarios estáticos de la release 'tilemaker-3.2.0-r2' de mcp-maps (los compila .github/workflows/build-tilemaker.yml); copia sus hashes de SHA256SUMS aquí. Windows: release oficial v3.0.0. Sin sha256 no se descarga.",
   "tilemaker": {
-    "version": "3.0.0",
+    "version": "3.2.0 (Linux/macOS, release tilemaker-3.2.0-r2 de mcp-maps) · 3.0.0 (Windows, oficial)",
     "assets": {
       "windows-x64": {
         "url": "https://github.com/systemed/tilemaker/releases/download/v3.0.0/tilemaker-windows.zip",
@@ -9,23 +9,23 @@
         "member": "build/RelWithDebInfo/tilemaker.exe"
       },
       "linux-x64": {
-        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0/tilemaker-3.2.0-linux-x64.zip",
-        "sha256": "0271e953085a32aa648d5986149c2e1bacacd4dc778aaccbf0f1835e1727df1c",
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0-r2/tilemaker-3.2.0-r2-linux-x64.zip",
+        "sha256": "",
         "member": "tilemaker"
       },
       "linux-arm64": {
-        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0/tilemaker-3.2.0-linux-arm64.zip",
-        "sha256": "73dc9a537544db28d677ec0a529e5caae2e2902d146e68742026d09d3b74d6c4",
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0-r2/tilemaker-3.2.0-r2-linux-arm64.zip",
+        "sha256": "",
         "member": "tilemaker"
       },
       "macos-arm64": {
-        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0/tilemaker-3.2.0-macos-arm64.zip",
-        "sha256": "457503233e731b3dcf223ea772c6dc52c97584af1108465c17b8fb0f292e8b51",
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0-r2/tilemaker-3.2.0-r2-macos-arm64.zip",
+        "sha256": "",
         "member": "tilemaker"
       },
       "macos-x64": {
-        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0/tilemaker-3.2.0-macos-x64.zip",
-        "sha256": "09ff1a1686d2727383c4d544a581da7dbc564c720b699ea94c4ab5d6bc102314",
+        "url": "https://github.com/maxlinux2000/mcp-maps/releases/download/tilemaker-3.2.0-r2/tilemaker-3.2.0-r2-macos-x64.zip",
+        "sha256": "",
         "member": "tilemaker"
       }
     }

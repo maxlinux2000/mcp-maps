@@ -58,10 +58,16 @@ def lang() -> str:
 M: dict[str, dict[str, str]] = {
     # ---- rutas -----------------------------------------------------------------------------
     "rt_unavailable": {
-        "es": "Rutas no disponibles: falta pyvalhalla (pip install pyvalhalla).",
-        "en": "Routing is not available: pyvalhalla is missing (pip install pyvalhalla).",
-        "fr": "Itinéraires indisponibles : pyvalhalla est absent (pip install pyvalhalla).",
-        "it": "Percorsi non disponibili: manca pyvalhalla (pip install pyvalhalla).",
+        "es": "Las rutas sin conexión no están disponibles en este equipo (Mac con Intel o macOS anterior al 14).",
+        "en": "Offline routing is not available on this computer (Intel Mac or macOS older than 14).",
+        "fr": "Les itinéraires hors ligne ne sont pas disponibles sur cet ordinateur (Mac Intel ou macOS antérieur à 14).",
+        "it": "I percorsi offline non sono disponibili su questo computer (Mac Intel o macOS precedente al 14).",
+    },
+    "vcredist": {
+        "es": "tilemaker necesita el «Visual C++ Redistributable» de Microsoft, que no está instalado en este Windows. Instálalo desde https://aka.ms/vs/17/release/vc_redist.x64.exe y vuelve a pulsar «Instalar».",
+        "en": "tilemaker needs Microsoft's “Visual C++ Redistributable”, which is not installed on this Windows. Install it from https://aka.ms/vs/17/release/vc_redist.x64.exe and press “Install” again.",
+        "fr": "tilemaker nécessite le « Visual C++ Redistributable » de Microsoft, absent de ce Windows. Installez-le depuis https://aka.ms/vs/17/release/vc_redist.x64.exe puis cliquez de nouveau sur « Installer ».",
+        "it": "tilemaker richiede il «Visual C++ Redistributable» di Microsoft, non installato su questo Windows. Installalo da https://aka.ms/vs/17/release/vc_redist.x64.exe e premi di nuovo «Installa».",
     },
     "empty_point": {
         "es": "Punto vacío: indica coordenadas, un id, un nombre o 'gps'.",

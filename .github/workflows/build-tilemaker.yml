@@ -1,7 +1,7 @@
 # Compila tilemaker con sus librerías integradas y lo adjunta a la release de mcp-maps.
-# Se compila UNA vez, en una release aparte de la de mcp-maps (etiqueta tilemaker-3.2.0), para que los hashes
+# Se compila UNA vez, en una release aparte de la de mcp-maps (etiqueta tilemaker-3.2.0-r2), para que los hashes
 # puedan escribirse en tools.json ANTES de publicar la v1.2.0 (si no, el hash dependería de la propia release).
-#   1) git tag tilemaker-3.2.0 && git push origin tilemaker-3.2.0   → compila y adjunta los .zip y SHA256SUMS
+#   1) git tag tilemaker-3.2.0-r2 && git push origin tilemaker-3.2.0-r2   → compila y adjunta los .zip y SHA256SUMS
 #   2) copia los hashes de SHA256SUMS a tools.json ("sha256") y haz commit
 #   3) publica v1.2.0
 # Los binarios van sin dependencias de librerías externas (Linux estático; macOS solo usa las del sistema).
@@ -14,6 +14,7 @@ permissions:
   contents: write
 env:
   TILEMAKER_REF: v3.2.0
+  BUILD_REV: r2          # sube el número cada vez que recompiles con otro resultado (los hashes no deben cambiar bajo una misma etiqueta)
 jobs:
   build:
     strategy:
@@ -22,10 +23,12 @@ jobs:
         include:
           - {key: linux-x64,   os: ubuntu-22.04}
           - {key: linux-arm64, os: ubuntu-22.04-arm}
-          - {key: macos-arm64, os: macos-15}
-          - {key: macos-x64,   os: macos-15-intel}
+          - {key: macos-arm64, os: macos-15, mt: '11.0'}
+          - {key: macos-x64,   os: macos-15-intel, mt: '10.15'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    env:
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.mt }}   # versión mínima de macOS del binario (vacío en Linux)
     steps:
       - name: Fuente de tilemaker (versión fija)
         run: git clone --depth 1 --branch "$TILEMAKER_REF" https://github.com/systemed/tilemaker.git src
@@ -78,15 +81,23 @@ jobs:
             [ -f "$P/lib/$f" ] || { echo "FALTA $P/lib/$f"; ls "$P/lib" | grep -i -E "lua|boost_(prog|file|ios)|shp|zstd|lzma"; exit 1; }
             LIBS="$LIBS $P/lib/$f"
           done
-          make -j4 tilemaker LIB="$LIBS -lz -lbz2 -lsqlite3 -pthread"
+          make -j4 tilemaker LIB="$LIBS -lz -lbz2 -lsqlite3 -pthread" 2>&1 | tee ../build.log
+          if grep -q 'newer macOS version' ../build.log; then echo '::warning::Hay librerías de Homebrew compiladas para un macOS más nuevo que el mínimo; revisa build.log'; grep 'newer macOS version' ../build.log | sort -u | head; fi
       - name: Empaquetar
         run: |
           mkdir out && cp src/tilemaker out/tilemaker
           strip out/tilemaker || true
-          (cd out && zip -q ../tilemaker-${TILEMAKER_REF#v}-${{ matrix.key }}.zip tilemaker)
+          (cd out && zip -q ../tilemaker-${TILEMAKER_REF#v}-${BUILD_REV}-${{ matrix.key }}.zip tilemaker)
           shasum -a 256 tilemaker-*.zip > SHA256SUMS-${{ matrix.key }}.txt
           # prueba mínima: el binario arranca
           ./out/tilemaker --help | head -3
+          if [ "$(uname -s)" = Darwin ]; then
+            echo '--- versión mínima de macOS ---'
+            otool -l out/tilemaker | grep -A4 LC_BUILD_VERSION
+            MINOS=$(otool -l out/tilemaker | awk '/minos/{print $2; exit}')
+            echo "minos=$MINOS (objetivo $MACOSX_DEPLOYMENT_TARGET)"
+            python3 -c "import sys;a,b=[tuple(map(int,x.split('.'))) for x in sys.argv[1:3]];sys.exit(0 if a<=b else 1)" "$MINOS" "$MACOSX_DEPLOYMENT_TARGET" || { echo 'ERROR: el binario exige un macOS más nuevo que el objetivo'; exit 1; }
+          fi
           echo '--- dependencias dinámicas ---'
           (ldd out/tilemaker || otool -L out/tilemaker) 2>&1 | head -30
           # el binario no puede depender de librerías que el usuario no tendrá
