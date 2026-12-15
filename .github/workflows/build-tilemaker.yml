@@ -47,13 +47,34 @@ jobs:
         run: |
           ML=/usr/lib/$(gcc -dumpmachine)
           make -j4 tilemaker LIB="-L$ML -static -lz -llua5.1 -lboost_program_options -lsqlite3 -lboost_filesystem -lboost_iostreams -lshp -lbz2 -llzma -lzstd -ldl -lm -pthread"
+      - name: libshp estática (macOS; Homebrew solo trae la dinámica)
+        if: startsWith(matrix.key, 'macos')
+        run: |
+          # fuente de la MISMA versión que instala Homebrew, para que coincida con shapefil.h
+          brew fetch --build-from-source shapelib
+          SRC=$(brew --cache --build-from-source shapelib)
+          mkdir -p "$RUNNER_TEMP/shp" && tar -xf "$SRC" -C "$RUNNER_TEMP/shp" --strip-components=1
+          cd "$RUNNER_TEMP/shp"
+          FILES=""
+          for n in shpopen dbfopen safileio shptree sbnsearch; do
+            f=$(find . -name "$n.c" | head -1)
+            [ -n "$f" ] && FILES="$FILES $f"
+          done
+          echo "compilando:$FILES"
+          [ -n "$FILES" ] || { echo "no se encontraron fuentes de shapelib"; ls -R . | head -40; exit 1; }
+          INC=""
+          for d in $(find . -name shapefil.h -exec dirname {} \;); do INC="$INC -I$d"; done
+          mkdir obj && for f in $FILES; do cc -O2 $INC -c "$f" -o "obj/$(basename "$f" .c).o"; done
+          ar rcs libshp.a obj/*.o
+          ls -la libshp.a
+          echo "SHP_A=$RUNNER_TEMP/shp/libshp.a" >> "$GITHUB_ENV"
       - name: Compilar (macOS, librerías de Homebrew enlazadas estáticamente)
         if: startsWith(matrix.key, 'macos')
         working-directory: src
         run: |
           P=$(brew --prefix)
-          LIBS=""
-          for f in liblua.a libboost_program_options.a libboost_filesystem.a libboost_iostreams.a libshp.a libzstd.a liblzma.a; do
+          LIBS="$SHP_A"
+          for f in liblua.a libboost_program_options.a libboost_filesystem.a libboost_iostreams.a libzstd.a liblzma.a; do
             [ -f "$P/lib/$f" ] || { echo "FALTA $P/lib/$f"; ls "$P/lib" | grep -i -E "lua|boost_(prog|file|ios)|shp|zstd|lzma"; exit 1; }
             LIBS="$LIBS $P/lib/$f"
           done
