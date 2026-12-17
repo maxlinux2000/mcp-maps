@@ -1,3 +1,5 @@
+# Copyright (C) 2026 maxlinux2000
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Compila tilemaker con sus librerías integradas y lo adjunta a la release de mcp-maps.
 # Se compila UNA vez, en una release aparte de la de mcp-maps (etiqueta tilemaker-3.2.0-r2), para que los hashes
 # puedan escribirse en tools.json ANTES de publicar la v1.2.0 (si no, el hash dependería de la propia release).

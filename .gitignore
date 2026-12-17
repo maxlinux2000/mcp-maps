@@ -6,3 +6,4 @@ mcp.json
 mcp-maps.env
 .kasaii-installed.json
 *.log
+smoke.log

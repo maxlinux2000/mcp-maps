@@ -1,4 +1,6 @@
 #!/bin/sh
+# Copyright (C) 2026 maxlinux2000
+# SPDX-License-Identifier: GPL-3.0-or-later
 # MCP Maps · instalador para Linux y macOS (lo lanza KASAII; también se puede ejecutar a mano).
 #   ./install.sh --home <carpeta> --no-service -y
 # No usa sudo, no pregunta nada, no usa apt ni brew. Solo necesita python3 (>= 3.9).

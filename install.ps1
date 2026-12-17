@@ -1,5 +1,7 @@
+# Copyright (C) 2026 maxlinux2000
+# SPDX-License-Identifier: GPL-3.0-or-later
 # MCP Maps · instalador para Windows (lo lanza KASAII):
-#   powershell -ExecutionPolicy Bypass -File install.ps1 -Home <carpeta> -NoService
+#   powershell -ExecutionPolicy Bypass -File install.ps1 -Target <carpeta> -NoService
 # No pide permisos de administrador ni hace preguntas. Solo necesita Python 3.9+ (py.exe o python.exe).
 param(
   [Alias('Home')][string]$Target = '',

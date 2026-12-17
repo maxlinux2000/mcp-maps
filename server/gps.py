@@ -163,10 +163,10 @@ class GPSManager:
     # -- control -------------------------------------------------------
     def start(self) -> None:
         if not self.cfg.get("gps_enabled", True):
-            self.state.update(status="disabled", message=i18n.t("gps_disabled"))
+            self.state.update(status="disabled", message=("gps_disabled", {}))
             return
         if not available():
-            self.state.update(status="unavailable", message=i18n.t("gps_nolib"))
+            self.state.update(status="unavailable", message=("gps_nolib", {}))
             return
         self._thread = threading.Thread(target=self._run, name="gps", daemon=True)
         self._thread.start()
@@ -185,6 +185,8 @@ class GPSManager:
     def snapshot(self) -> dict:
         with self._lock:
             st = dict(self.state)
+            if isinstance(st.get("message"), tuple):      # el texto se traduce al leerlo: idioma de cada llamada
+                st["message"] = i18n.t(st["message"][0], **st["message"][1])
             st["satellites_in_view"] = dict(st["satellites_in_view"])
             st["constellations_seen"] = list(st["constellations_seen"])
         now = time.time()
@@ -211,13 +213,13 @@ class GPSManager:
         else:
             cands = list_candidates(bool(self.cfg.get("gps_probe_all_ports")))
         if not cands:
-            self.state.update(status="no_device", message=i18n.t("gps_nodevice"))
+            self.state.update(status="no_device", message=("gps_nodevice", {}))
             return None
         errors = []
         for c in cands:
             if time.time() - self._failed.get(c["port"], 0) < 60:
                 continue
-            self.state.update(status="probing", message=i18n.t("gps_probing", port=c["port"]))
+            self.state.update(status="probing", message=("gps_probing", {"port": c["port"]}))
             try:
                 found = probe(c["port"], bauds)
             except PortError as e:
@@ -229,7 +231,7 @@ class GPSManager:
             self._failed[c["port"]] = time.time()
             errors.append(f"{c['port']}: no emite NMEA")
         self.state.update(status="no_device",
-                          message="; ".join(errors) if errors else i18n.t("gps_noreceiver"))
+                          message="; ".join(errors) if errors else ("gps_noreceiver", {}))
         return None
 
     def _run(self) -> None:
@@ -275,7 +277,7 @@ class GPSManager:
             logger.warning("GPS desconectado: %s", e)
             with self._lock:
                 self._reset()
-                self.state.update(status="disconnected", message=i18n.t("gps_lost", port=port, err=e))
+                self.state.update(status="disconnected", message=("gps_lost", {"port": port, "err": str(e)}))
             self._failed[port] = time.time() - 50          # reintento rápido (10 s)
             self._stop.wait(2)
         finally:

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "maps",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "name": {
     "es": "Mapas",
     "en": "Maps",
@@ -11,7 +11,7 @@
   "summary": {
     "es": "Mapas sin conexión: busca lugares, calcula rutas A→B y usa tu GPS USB.",
     "en": "Offline maps: find places, calculate A→B routes and use your USB GPS.",
-    "fr": "Cartes hors ligne : trouvez des lieux, calculez des itinéraires A→B et utilisez votre GPS USB.",
+    "fr": "Cartes hors ligne : recherche, itinéraires, GPS USB, à côté du chat.",
     "it": "Mappe offline: trova luoghi, calcola percorsi A→B e usa il tuo GPS USB."
   },
   "description": {
@@ -207,6 +207,14 @@
         ],
         "download": {
           "windows": "https://github.com/systemed/tilemaker/releases/download/v3.0.0/tilemaker-windows.zip"
+        },
+        "post": {
+          "windows": {
+            "es": "Si no arranca, instala el «Visual C++ Redistributable» de Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe",
+            "en": "If it does not start, install Microsoft's “Visual C++ Redistributable”: https://aka.ms/vs/17/release/vc_redist.x64.exe",
+            "fr": "S'il ne démarre pas, installez le « Visual C++ Redistributable » de Microsoft : https://aka.ms/vs/17/release/vc_redist.x64.exe",
+            "it": "Se non si avvia, installa il «Visual C++ Redistributable» di Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe"
+          }
         }
       }
     ]

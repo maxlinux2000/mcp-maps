@@ -34,10 +34,11 @@ IS_WIN = SYSTEM == "Windows"
 IS_MAC = SYSTEM == "Darwin"
 NAME = "maps"
 SRC = Path(__file__).resolve().parent
-CODE = ("server", "webui")
+CODE = ("server", "webui", "i18n")
 OLD_CODE = ("installer", "install-macos.sh", "install-macos.bat")       # restos de versiones anteriores
 FILES = ("install.py", "install.sh", "install.ps1", "install.bat", "start-mcp-maps.sh",
-         "start-mcp-maps.bat", "requirements.txt", "requirements-optional.txt", "README.md", "kasaii.json", "tools.json")
+         "start-mcp-maps.bat", "requirements.txt", "requirements-optional.txt", "README.md", "README.en.md", "README.fr.md", "README.it.md",
+         "LICENSE", "THIRD_PARTY.md", "kasaii.json", "tools.json")
 SERVICE_NAME = "mcp-maps"
 
 DEST: Path = SRC
@@ -49,71 +50,38 @@ TOOLS: Path = SRC / ".tools"
 # --------------------------------------------------------------------------
 # Mensajes (es, en, fr, it)
 # --------------------------------------------------------------------------
-MSG = {
-    "title": {"es": "MCP Maps · instalación", "en": "MCP Maps · installation",
-              "fr": "MCP Maps · installation", "it": "MCP Maps · installazione"},
-    "dest": {"es": "Instalando en {0}", "en": "Installing into {0}", "fr": "Installation dans {0}", "it": "Installazione in {0}"},
-    "code": {"es": "Copiando el programa…", "en": "Copying the program…", "fr": "Copie du programme…", "it": "Copia del programma…"},
-    "migrated": {"es": "Datos de una instalación anterior movidos a {0}.", "en": "Data from a previous installation moved to {0}.",
-                 "fr": "Données d'une installation précédente déplacées vers {0}.", "it": "Dati di un'installazione precedente spostati in {0}."},
-    "oldsvc": {"es": "Servicio antiguo desactivado y eliminado.", "en": "Old service disabled and removed.",
-               "fr": "Ancien service désactivé et supprimé.", "it": "Vecchio servizio disattivato e rimosso."},
-    "venv": {"es": "Preparando Python y sus paquetes (puede tardar unos minutos)…", "en": "Preparing Python and its packages (may take a few minutes)…",
-             "fr": "Préparation de Python et de ses paquets (quelques minutes)…", "it": "Preparazione di Python e dei pacchetti (può richiedere qualche minuto)…"},
-    "venv_conda": {"es": "Este Python no puede crear entornos virtuales (falta python3-venv); descargo uno propio sin permisos de administrador…",
-                   "en": "This Python cannot create virtual environments (python3-venv is missing); downloading a private one without admin rights…",
-                   "fr": "Ce Python ne peut pas créer d'environnements virtuels (python3-venv manque) ; je télécharge le mien sans droits administrateur…",
-                   "it": "Questo Python non può creare ambienti virtuali (manca python3-venv); ne scarico uno privato senza permessi di amministratore…"},
-    "pip_fail": {"es": "No se pudieron instalar los paquetes de Python obligatorios ({0}). Comprueba la conexión a Internet.",
-                 "en": "The required Python packages could not be installed ({0}). Check the Internet connection.",
-                 "fr": "Les paquets Python obligatoires n'ont pas pu être installés ({0}). Vérifiez la connexion Internet.",
-                 "it": "Impossibile installare i pacchetti Python obbligatori ({0}). Controlla la connessione a Internet."},
-    "opt_missing": {"es": "Aviso: falta {0}: {1} no estará disponible.", "en": "Notice: {0} is missing: {1} will not be available.",
-                    "fr": "Attention : {0} manque : {1} ne sera pas disponible.", "it": "Avviso: manca {0}: {1} non sarà disponibile."},
-    "w_shapely": {"es": "límites administrativos", "en": "administrative boundaries", "fr": "limites administratives", "it": "confini amministrativi"},
-    "w_serial": {"es": "GPS USB", "en": "USB GPS", "fr": "GPS USB", "it": "GPS USB"},
-    "w_valhalla": {"es": "rutas sin conexión", "en": "offline routes", "fr": "itinéraires hors ligne", "it": "percorsi offline"},
-    "tools": {"es": "Herramientas del mapa (osmium, tilemaker)…", "en": "Map tools (osmium, tilemaker)…",
-              "fr": "Outils de carte (osmium, tilemaker)…", "it": "Strumenti della mappa (osmium, tilemaker)…"},
-    "osmium_later": {"es": "osmium-tool se descargará en la configuración inicial (se puede reintentar allí).",
-                     "en": "osmium-tool will be downloaded in the initial setup (you can retry there).",
-                     "fr": "osmium-tool sera téléchargé lors de la configuration initiale (réessai possible).",
-                     "it": "osmium-tool verrà scaricato nella configurazione iniziale (lì si può riprovare)."},
-    "get_osmium": {"es": "Descargando osmium-tool (conda-forge, sin permisos de administrador)…",
-                   "en": "Downloading osmium-tool (conda-forge, no admin rights)…",
-                   "fr": "Téléchargement d'osmium-tool (conda-forge, sans droits administrateur)…",
-                   "it": "Scaricamento di osmium-tool (conda-forge, senza permessi di amministratore)…"},
-    "osmium_fail": {"es": "No se pudo instalar osmium-tool (¿sin conexión a Internet?). Sin él no se puede indexar ningún mapa.",
-                    "en": "osmium-tool could not be installed (no Internet connection?). Without it no map can be indexed.",
-                    "fr": "osmium-tool n'a pas pu être installé (pas de connexion Internet ?). Sans lui, aucune carte ne peut être indexée.",
-                    "it": "Impossibile installare osmium-tool (nessuna connessione a Internet?). Senza di esso nessuna mappa può essere indicizzata."},
-    "get_tilemaker": {"es": "Buscando tilemaker (dibuja el fondo del mapa)…", "en": "Looking for tilemaker (draws the map background)…",
-                      "fr": "Recherche de tilemaker (dessine le fond de carte)…", "it": "Ricerca di tilemaker (disegna lo sfondo della mappa)…"},
-    "tilemaker_warn": {"es": "Aviso: tilemaker no está instalado todavía. Se ofrece en la configuración inicial; sin él el mapa funciona (búsqueda, rutas, GPS) pero sin fondo dibujado.",
-                       "en": "Notice: tilemaker is not installed yet. It is offered in the initial setup; without it the map works (search, routes, GPS) but without a drawn background.",
-                       "fr": "Attention : tilemaker n'est pas encore installé. Il est proposé lors de la configuration initiale ; sans lui la carte fonctionne (recherche, itinéraires, GPS) mais sans fond dessiné.",
-                       "it": "Avviso: tilemaker non è ancora installato. Viene proposto nella configurazione iniziale; senza di esso la mappa funziona (ricerca, percorsi, GPS) ma senza sfondo disegnato."},
-    "config": {"es": "Escribiendo la configuración y eligiendo puertos…", "en": "Writing the configuration and choosing ports…",
-               "fr": "Écriture de la configuration et choix des ports…", "it": "Scrittura della configurazione e scelta delle porte…"},
-    "ports": {"es": "Puertos: MCP {0} · WebUI {1}", "en": "Ports: MCP {0} · WebUI {1}", "fr": "Ports : MCP {0} · WebUI {1}", "it": "Porte: MCP {0} · WebUI {1}"},
-    "svc_none": {"es": "No se instala ningún servicio: KASAII arranca y para el servidor.", "en": "No service is installed: KASAII starts and stops the server.",
-                 "fr": "Aucun service n'est installé : KASAII démarre et arrête le serveur.", "it": "Nessun servizio installato: KASAII avvia e ferma il server."},
-    "svc_ok": {"es": "Servicio instalado (opción --service).", "en": "Service installed (--service option).",
-               "fr": "Service installé (option --service).", "it": "Servizio installato (opzione --service)."},
-    "done": {"es": "Instalación terminada. El mapa se elige al abrir el plugin por primera vez (configuración inicial).",
-             "en": "Installation finished. The map is chosen the first time you open the plugin (initial setup).",
-             "fr": "Installation terminée. La carte se choisit à la première ouverture du plugin (configuration initiale).",
-             "it": "Installazione terminata. La mappa si sceglie alla prima apertura del plugin (configurazione iniziale)."},
-    "py_old": {"es": "Hace falta Python 3.9 o superior (tienes {0}).", "en": "Python 3.9 or newer is required (you have {0}).",
-               "fr": "Python 3.9 ou supérieur est requis (vous avez {0}).", "it": "Serve Python 3.9 o superiore (hai {0})."},
-    "nocopy": {"es": "No se pudo copiar el programa a {0}: {1}", "en": "The program could not be copied to {0}: {1}",
-               "fr": "Impossible de copier le programme vers {0} : {1}", "it": "Impossibile copiare il programma in {0}: {1}"},
-    "uninstalled": {"es": "Desinstalado (servicios antiguos eliminados). La carpeta {0} se conserva: bórrala a mano si quieres quitar los mapas.",
-                    "en": "Uninstalled (old services removed). The folder {0} is kept: delete it by hand to remove the maps.",
-                    "fr": "Désinstallé (anciens services supprimés). Le dossier {0} est conservé : supprimez-le à la main pour retirer les cartes.",
-                    "it": "Disinstallato (vecchi servizi rimossi). La cartella {0} resta: eliminala a mano per rimuovere le mappe."},
-    "fail": {"es": "ERROR: {0}", "en": "ERROR: {0}", "fr": "ERREUR : {0}", "it": "ERRORE: {0}"},
-}
+# Textos de partida en español. Las traducciones están en i18n/{en,fr,it}.json (clave = la frase española).
+ES = {'title': 'MCP Maps · instalación',
+ 'dest': 'Instalando en {0}',
+ 'code': 'Copiando el programa…',
+ 'migrated': 'Datos de una instalación anterior movidos a {0}.',
+ 'oldsvc': 'Servicio antiguo desactivado y eliminado.',
+ 'venv': 'Preparando Python y sus paquetes (puede tardar unos minutos)…',
+ 'venv_conda': 'Este Python no puede crear entornos virtuales (falta python3-venv); descargo uno propio sin permisos '
+               'de administrador…',
+ 'pip_fail': 'No se pudieron instalar los paquetes de Python obligatorios ({0}). Comprueba la conexión a Internet.',
+ 'opt_missing': 'Aviso: falta {0}: {1} no estará disponible.',
+ 'w_shapely': 'límites administrativos',
+ 'w_serial': 'GPS USB',
+ 'w_valhalla': 'rutas sin conexión',
+ 'tools': 'Herramientas del mapa (osmium, tilemaker)…',
+ 'osmium_later': 'osmium-tool se descargará en la configuración inicial (se puede reintentar allí).',
+ 'get_osmium': 'Descargando osmium-tool (conda-forge, sin permisos de administrador)…',
+ 'osmium_fail': 'No se pudo instalar osmium-tool (¿sin conexión a Internet?). Sin él no se puede indexar ningún '
+                'mapa.',
+ 'get_tilemaker': 'Buscando tilemaker (dibuja el fondo del mapa)…',
+ 'tilemaker_warn': 'Aviso: tilemaker no está instalado todavía. Se ofrece en la configuración inicial; sin él el '
+                   'mapa funciona (búsqueda, rutas, GPS) pero sin fondo dibujado.',
+ 'config': 'Escribiendo la configuración y eligiendo puertos…',
+ 'ports': 'Puertos: MCP {0} · WebUI {1}',
+ 'svc_none': 'No se instala ningún servicio: KASAII arranca y para el servidor.',
+ 'svc_ok': 'Servicio instalado (opción --service).',
+ 'done': 'Instalación terminada. El mapa se elige al abrir el plugin por primera vez (configuración inicial).',
+ 'py_old': 'Hace falta Python 3.9 o superior (tienes {0}).',
+ 'nocopy': 'No se pudo copiar el programa a {0}: {1}',
+ 'uninstalled': 'Desinstalado (servicios antiguos eliminados). La carpeta {0} se conserva: bórrala a mano si quieres '
+                'quitar los mapas.',
+ 'fail': 'ERROR: {0}'}
 
 
 def lang() -> str:
@@ -121,8 +89,22 @@ def lang() -> str:
     return v if v in ("es", "en", "fr", "it") else "en"
 
 
+_TR: dict = {}
+
+
 def m(key: str, *a) -> str:
-    t = MSG[key].get(lang()) or MSG[key]["en"]
+    es = ES[key]
+    l = lang()
+    if l == "es":
+        t = es
+    else:
+        if not _TR:
+            for x in ("en", "fr", "it"):
+                try:
+                    _TR[x] = json.loads((SRC / "i18n" / f"{x}.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    _TR[x] = {}
+        t = _TR.get(l, {}).get(es) or _TR["en"].get(es) or es
     for i, x in enumerate(a):
         t = t.replace("{%d}" % i, str(x))
     return t

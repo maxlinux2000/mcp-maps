@@ -1,0 +1,12 @@
+# Finales de línea fijados por el contrato de KASAII: LF en scripts de Linux/macOS y CRLF en los de Windows.
+* text=auto eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.zip binary
+*.pbf binary
+*.ttf binary
+*.pbf.gz binary

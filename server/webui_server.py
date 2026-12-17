@@ -417,12 +417,38 @@ async def tiles_handler(request: Request) -> Response:
 # --------------------------------------------------------------------------
 # Estáticos
 # --------------------------------------------------------------------------
+def _i18n_table() -> tuple[dict, int]:
+    """Traducciones de i18n/{en,fr,it}.json → {frase española: {en, fr, it}} y su fecha (para versionar la caché)."""
+    base = PROJECT_ROOT / "i18n"
+    tab: dict[str, dict[str, str]] = {}
+    stamp = int((WEBUI_DIR / "i18n.js").stat().st_mtime) if (WEBUI_DIR / "i18n.js").exists() else 0
+    for l in ("en", "fr", "it"):
+        fp = base / f"{l}.json"
+        try:
+            for k, v in json.loads(fp.read_text(encoding="utf-8")).items():
+                tab.setdefault(k, {})[l] = v
+            stamp = max(stamp, int(fp.stat().st_mtime))
+        except (OSError, ValueError):
+            pass
+    return tab, stamp
+
+
+async def i18n_js(request: Request) -> Response:
+    f = WEBUI_DIR / "i18n.js"
+    if not f.exists():
+        return web.Response(status=404)
+    tab, _ = _i18n_table()
+    js = f.read_text(encoding="utf-8").replace("/*__TR__*/{}", json.dumps(tab, ensure_ascii=False), 1)
+    return web.Response(text=js, content_type="application/javascript", charset="utf-8")
+
+
 async def index(request: Request) -> Response:
     f = WEBUI_DIR / "index.html"
     if not f.exists():
         return web.Response(text="WebUI no encontrada. Revisa la carpeta webui/", status=404)
     html = f.read_text(encoding="utf-8")
-    for name in ("i18n.js", "app.js", "style.css"):   # versión por fecha del fichero: rompe cachés antiguas
+    html = html.replace('"/i18n.js"', f'"/i18n.js?v={_i18n_table()[1]}"')
+    for name in ("app.js", "style.css"):   # versión por fecha del fichero: rompe cachés antiguas
         fp = WEBUI_DIR / name
         if fp.exists():
             html = html.replace(f'"/{name}"', f'"/{name}?v={int(fp.stat().st_mtime)}"')
@@ -469,5 +495,6 @@ def create_webui_app(cfg: dict | None = None) -> web.Application:
     r.add_post("/api/geofabrik/refresh", api_geofabrik_refresh)
     r.add_get("/tiles/{map_id}/{z}/{x}/{y}.pbf", tiles_handler)
     r.add_get("/", index)
+    r.add_get("/i18n.js", i18n_js)
     r.add_static("/", WEBUI_DIR, follow_symlinks=False)
     return app

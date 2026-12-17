@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 maxlinux2000 · SPDX-License-Identifier: GPL-3.0-or-later */
 /* MCP Maps – WebUI (100 % offline: MapLibre local + teselas MBTiles servidas por el propio servidor) */
 (function () {
   "use strict";
@@ -135,7 +136,7 @@
     const msg = $("opt-msg"); msg.className = "ro-msg"; msg.textContent = currentRoute ? _("Recalculando la ruta…") : "";
     try {
       const r = await api("/api/route/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (r.recalculated) msg.textContent = _("Ruta recalculada: {0} km · {1}", r.distance_km, r.duration_text);
+      if (r.recalculated) msg.textContent = _("Ruta recalculada: {0} km · {1}", I18N.num(r.distance_km, 1), r.duration_text);
       else if (r.ok) msg.textContent = currentRoute ? "" : _("Se usará en la próxima ruta.");
       else { msg.className = "ro-msg bad"; msg.textContent = r.error || _("No se pudo recalcular la ruta."); }
     } catch (_e) { msg.className = "ro-msg bad"; msg.textContent = _("Sin conexión con el servidor."); }
@@ -300,7 +301,7 @@
         if (pinMarkers[k]) { pinMarkers[k].remove(); pinMarkers[k] = null; }
       });
       updateRouteBtn();
-      $("route-sum").textContent = `${currentRoute.distance_km} km · ${currentRoute.duration_text || currentRoute.duration_min + " min"}`;
+      $("route-sum").textContent = `${I18N.num(currentRoute.distance_km, 1)} km · ${currentRoute.duration_text || currentRoute.duration_min + " min"}`;
       box.classList.remove("hidden");
       drawAdjust();
       if (fit) {
@@ -330,14 +331,14 @@
 
   function routeText(r) {
     const f = (p) => { const c = `${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`, n = p.label || p.name; return !n || /^-?\d/.test(n) ? c : `${n} (${c})`; };
-    const L = [_("rt:Ruta {0}", MODE_TXT()[r.mode] || r.mode) + (r.prefer_trails ? _("rt:, prefiriendo caminos y senderos") : "") + `: ${r.distance_km} km · ${r.duration_text || r.duration_min + " min"}`,
+    const L = [_("rt:Ruta {0}", MODE_TXT()[r.mode] || r.mode) + (r.prefer_trails ? _("rt:, prefiriendo caminos y senderos") : "") + `: ${I18N.num(r.distance_km, 1)} km · ${r.duration_text || r.duration_min + " min"}`,
       _("rt:Origen (A)") + `: ${f(r.origin)}`, _("rt:Destino (B)") + `: ${f(r.destination)}`];
     if ((r.avoid || []).length) L.push(_("Evitando las vías en: ") + r.avoid.map((p) => `${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`).join(" | "));
     if ((r.via || []).length) L.push(_("Pasando por: ") + r.via.map((p) => `${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`).join(" | "));
     if ((r.steps || []).length) {
       L.push(_("rt:Pasos") + ":");
       let n = 0;
-      r.steps.forEach((s) => { if (s.km == null) L.push("   " + s.text); else L.push(`${++n}. ${s.text}${s.km ? " (" + (s.km < 1 ? Math.round(s.km * 1000) + " m" : s.km.toFixed(1) + " km") + ")" : ""}`); });
+      r.steps.forEach((s) => { if (s.km == null) L.push("   " + s.text); else L.push(`${++n}. ${s.text}${s.km ? " (" + (s.km < 1 ? Math.round(s.km * 1000) + " m" : I18N.num(s.km, 1) + " km") + ")" : ""}`); });
     }
     L.push(_("(Ruta calculada sin conexión con MCP Maps; sin tráfico en tiempo real.)"));
     return L.join("\n");
@@ -356,7 +357,7 @@
     if (!currentRoute) return;
     const text = routeText(currentRoute).slice(0, 20000);
     const f = (p) => (p.label || p.name || `${(+p.lat).toFixed(4)}, ${(+p.lon).toFixed(4)}`);
-    const cite = `${f(currentRoute.origin)} → ${f(currentRoute.destination)} · ${currentRoute.distance_km} km`.slice(0, 300);
+    const cite = `${f(currentRoute.origin)} → ${f(currentRoute.destination)} · ${I18N.num(currentRoute.distance_km, 1)} km`.slice(0, 300);
     toParent({ type: "kasaii:add-to-chat", cite, text });
     toast(_("Ruta añadida al chat"));
   });
@@ -388,7 +389,7 @@
     $("route-sum").textContent = _("⏳ Recalculando…");
     try {
       const res = await api("/api/route/adjust", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avoid, via }) });
-      if (res.ok) { applyRoute(res, false); toast(_("Ruta recalculada: {0} km · {1}", res.distance_km, res.duration_text)); }
+      if (res.ok) { applyRoute(res, false); toast(_("Ruta recalculada: {0} km · {1}", I18N.num(res.distance_km, 1), res.duration_text)); }
       else { setPreview(null); setRouteVisible(true); $("route-sum").textContent = prevSum; toast((res.error || _("No se pudo recalcular")) + _(" · se mantiene la ruta anterior"), true); }
     } catch (_e) { setPreview(null); setRouteVisible(true); $("route-sum").textContent = prevSum; toast(_("Sin conexión con el servidor"), true); }
     adjusting = false;
@@ -445,7 +446,7 @@
         if (drag !== d) break;                              // ya se soltó: ese resultado no vale
         ok = !!res.ok;
         d.lastOk = ok;
-        if (ok) { setPreview(res.shape); info = `${res.distance_km} km · ${res.duration_text}`; }
+        if (ok) { setPreview(res.shape); info = `${I18N.num(res.distance_km, 1)} km · ${res.duration_text}`; }
         else { setPreview(null); info = _("sin salida por aquí"); }
       } catch (_e) { break; }
       if (ghost) { ghost.getElement().classList.toggle("bad", !ok); ghost.getElement().textContent = ok ? "↔" : "✕"; }
@@ -619,7 +620,7 @@
       const res = await api("/api/route", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ origin: { lat: pts.a.lat, lon: pts.a.lon, name: pts.a.name },
                                destination: { lat: pts.b.lat, lon: pts.b.lon, name: pts.b.name }, show: true }) });
-      if (res.ok) { applyMarkers([], false); applyRoute(res, true); setStatus(_("Ruta A→B: {0} km · {1}", res.distance_km, res.duration_text)); }
+      if (res.ok) { applyMarkers([], false); applyRoute(res, true); setStatus(_("Ruta A→B: {0} km · {1}", I18N.num(res.distance_km, 1), res.duration_text)); }
       else { toast(res.error || _("No se pudo calcular la ruta"), true); setStatus(_("Sin ruta")); }
     } catch (_e) { toast(_("Sin conexión con el servidor"), true); }
     btn.textContent = _("🧭 Calcular ruta"); updateRouteBtn();
@@ -639,7 +640,7 @@
       d.installed.forEach((m) => {
         const div = document.createElement("div");
         div.className = "map-item";
-        const size = m.size_bytes ? (m.size_bytes / 1e6).toFixed(0) + " MB" : "?";
+        const size = m.size_bytes ? I18N.num(m.size_bytes / 1e6, 0) + " MB" : "?";
         div.innerHTML = `<div><div>${esc(m.name || m.id)} ${d.active === m.id ? `<span class='badge'>${_("activo")}</span>` : ""}</div>
           <div class="meta">${esc(m.region || "")} · ${size} · ${m.has_tiles ? "✓ tiles" : "no tiles"}</div></div>
           <div class="btns"></div>`;
@@ -702,7 +703,7 @@
   }
   function renderDownload(out, id, st) {
     if (st.status === "done") {
-      out.textContent = _("✓ {0} listo ({1} MB)", id, ((st.size_bytes || 0) / 1e6).toFixed(0));
+      out.textContent = _("✓ {0} listo ({1} MB)", id, I18N.num((st.size_bytes || 0) / 1e6, 0));
       loadMaps(); reloadMapSource(); setStatus(_("Mapa descargado"));
     } else if (st.status === "error") out.textContent = _("Error: {0}", st.error || _("desconocido"));
     else out.innerHTML = `${esc(id)} · ${esc(st.stage || "")} ${st.progress || 0}%<div class="progress"><div class="bar" style="width:${st.progress || 0}%"></div></div>`;

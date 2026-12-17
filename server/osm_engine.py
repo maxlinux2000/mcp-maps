@@ -546,7 +546,7 @@ def search_nearest(lat: float, lon: float, cfg: dict | None = None) -> dict:
                 dm = round(math.hypot((r["lat"] - lat) * 111000, (r["lon"] - lon) * 111000 * k))
                 out[key] = {"name": r["name"], **({"road_kind": ROAD_KIND.get(r["class"] or "", "road")} if table == "streets" else {}),
                             "distance_m": dm,
-                            "distance_text": f"{dm} m" if dm < 1000 else f"{dm / 1000:.1f} km"}
+                            "distance_text": f"{dm} m" if dm < 1000 else f"{i18n.num(dm / 1000, 1)} km"}
         return out
     finally:
         conn.close()

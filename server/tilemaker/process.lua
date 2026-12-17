@@ -1,3 +1,5 @@
+-- Copyright (C) 2026 maxlinux2000
+-- SPDX-License-Identifier: GPL-3.0-or-later
 -- Perfil mínimo de tilemaker para MCP Maps (sin shapefiles externos: 100 % offline).
 -- Los nombres de lugares NO van en las teselas: se sirven desde la base SQLite (/api/labels).
 
