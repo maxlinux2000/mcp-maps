@@ -5,7 +5,7 @@ Una vez descargado el mapa **no necesita Internet**: teselas, búsqueda y visor 
 
 ## Plugin de la tienda de KASAII
 
-Este servidor se instala desde la «tienda» de KASAII (ficha `kasaii.json`, icono `assets/icon.svg`; versión = etiqueta git `v1.2.1`).
+Este servidor se instala desde la «tienda» de KASAII (ficha `kasaii.json`, icono `assets/icon.svg`; versión = etiqueta git `v1.2.2`).
 KASAII lanza el instalador, no el usuario:
 
 | Sistema | Comando que ejecuta KASAII |
@@ -38,7 +38,7 @@ El instalador **no descarga nada grande**. Las herramientas se bajan en `/setup`
 - `osmium-tool`: **obligatorio** (sin él no se indexa ningún mapa; el botón de descarga del mapa queda bloqueado hasta tenerlo). Se instala en `.tools/` con un `micromamba` fijado (2.10.0-0, sha256) desde conda-forge (`osmium-tool=1.19.1`).
 - `tilemaker`: opcional (dibuja el fondo del mapa). Windows: la release oficial v3.0.0. Linux y macOS: binarios que compila `.github/workflows/build-tilemaker.yml` en una release aparte
   (`tilemaker-3.2.0-r2`); hasta que existan y sus hashes estén en `tools.json`, no se descarga nada (aviso «Instalar» de KASAII o `apt`/`brew`). Sin él todo funciona salvo el fondo; con él instalado aparece «Reprocesar el mapa».
-- Orden de publicación: 1) etiqueta `tilemaker-3.2.0-r2` (compila) → 2) hashes en `tools.json` → 3) etiqueta `v1.2.1`.
+- Orden de publicación: 1) etiqueta `tilemaker-3.2.0-r2` (compila) → 2) hashes en `tools.json` → 3) etiqueta `v1.2.2`.
 
 ### Idiomas (es, en, fr, it)
 

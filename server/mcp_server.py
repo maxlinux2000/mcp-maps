@@ -467,7 +467,7 @@ async def _handle_rpc(msg: dict):
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "mcp-maps", "version": "1.2.1"},
+                   "serverInfo": {"name": "mcp-maps", "version": "1.2.2"},
                    "instructions": INSTRUCTIONS})
     if method == "ping":
         return ok({})

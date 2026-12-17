@@ -485,7 +485,12 @@
     ctxPt = { lat: e.lngLat.lat, lon: e.lngLat.lng };
     const txt = `${ctxPt.lat.toFixed(5)}, ${ctxPt.lon.toFixed(5)}`;
     const on = onRoute(e.point);
+    // Planificador desde el mapa: primero el origen (A); con A puesto, el destino (B); con los dos puestos, mover cualquiera
+    const plan = !pts.a ? `<button data-a="setA">${_("🟢 A · Origen aquí")}</button>`
+      : !pts.b ? `<button data-a="setB">${_("🔴 B · Destino aquí")}</button>`
+      : `<button data-a="setA">${_("🟢 Mover A (origen) aquí")}</button><button data-a="setB">${_("🔴 Mover B (destino) aquí")}</button>`;
     ctx.innerHTML = `<div class="ctx-head">📍 ${txt}${on ? _(" · sobre la ruta") : ""}</div>
+      ${plan}
       ${on ? `<button data-a="avoid">${_("🚫 Evitar esta calle")}</button><button data-a="via">${_("📍 Pasar por aquí")}</button>` : ""}
       <button data-a="copy">📋 ${_("Copiar coordenadas")}</button>
       <button data-a="close">✖ ${_("Cerrar")}</button>`;
@@ -498,7 +503,13 @@
   ctx.addEventListener("click", async (ev) => {
     const a = ev.target.dataset && ev.target.dataset.a; if (!a || !ctxPt) return;
     const p = ctxPt; closeCtx();
-    if (a === "avoid") adjustRoute(avoidList.concat([p]), viaList);
+    if (a === "setA" || a === "setB") {
+      const k = a === "setA" ? "a" : "b";
+      setPoint(k, { lat: p.lat, lon: p.lon, name: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}` }, false);
+      closeResults();
+      toast(k === "a" ? _("Origen (A) marcado") : _("Destino (B) marcado"));
+    }
+    else if (a === "avoid") adjustRoute(avoidList.concat([p]), viaList);
     else if (a === "via") adjustRoute(avoidList, insertVia(p, p));
     else if (a === "copy") {
       const t = `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
