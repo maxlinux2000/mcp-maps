@@ -164,6 +164,19 @@
       maxBounds: undefined, attributionControl: false, fadeDuration: 0,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // Botón «🗺» bajo el + y el −: dentro de KASAII (embed) la cabecera con «🗺 Mapas» está oculta, y la gestión de mapas
+    // (descargar, activar, borrar) tiene que seguir al alcance.
+    map.addControl({
+      onAdd() {
+        const d = document.createElement("div"), b = document.createElement("button");
+        d.className = "maplibregl-ctrl maplibregl-ctrl-group";
+        b.type = "button"; b.textContent = "🗺"; b.id = "ctl-maps";
+        b.title = _("Gestionar mapas"); b.setAttribute("aria-label", _("Gestionar mapas")); b.setAttribute("data-i18n-title", "Gestionar mapas");
+        b.addEventListener("click", () => $("btn-maps").click());
+        d.appendChild(b); this._d = d; return d;
+      },
+      onRemove() { this._d.remove(); },
+    }, "top-right");
     map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: "© OpenStreetMap contributors · local" }));
     map.on("style.load", applyLegend);                      // también tras cambiar de mapa (setStyle)
     map.on("load", () => { mapReady = true; applyLegend(); pending.splice(0).forEach((f) => f()); refreshLabels(); });
