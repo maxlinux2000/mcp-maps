@@ -89,6 +89,13 @@ def main() -> int:
                          for lang in ("es", "fr")}
             check(f"{tool}: el texto sale en el idioma de cada llamada", out[tool]["es"][0] == 200 and out[tool]["es"][1] != out[tool]["fr"][1],
                   f"{out[tool]['es'][1][:70]!r} / {out[tool]['fr'][1][:70]!r}")
+        st, body = http(base + "/mcp/tools/call", "POST",
+                        json.dumps({"name": "warnings_at", "arguments": {"lat": 39.49, "lon": -1.1}}).encode(),
+                        {"Content-Type": "application/json"})
+        check("sin servidor de avisos: «no_data», nunca «no hay avisos»",
+              st == 200 and '"status": "no_data"' in body and "Do NOT say there are no warnings" in body, body[:160])
+        st, body = http(web + "/api/layers")
+        check("/api/layers responde (lista vacía sin otros servidores)", st == 200 and '"layers"' in body, body[:120])
         call = json.dumps({"name": "gps_position", "arguments": {}}).encode()
         st, _ = http(base + "/mcp/tools/call", "POST", call, {"Content-Type": "text/plain", "Origin": "https://evil.example"})
         check("POST con Origin ajeno → 403 (puerto MCP)", st == 403, str(st))

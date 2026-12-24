@@ -12,6 +12,7 @@ Una volta scaricata la mappa della tua regione, **non serve Internet**: la ricer
 - Calcola percorsi A→B offline (auto, a piedi o in bici) e li disegna nel visualizzatore; si possono modificare trascinando la linea.
 - Imposta A e B con il mouse (clic destro sulla mappa) o scrivendo.
 - Legge un ricevitore GPS/GNSS USB e mostra la tua posizione.
+- Disegna sulla mappa i livelli offerti da altri server del computer (ad esempio le allerte meteo di mcp-meteo) e risponde a «c'è un'allerta a Requena?».
 - In KASAII, «💬 Aggiungi alla chat» invia il percorso alla casella del messaggio.
 
 Documentazione estesa (API, `mcp.json`, note tecniche), solo in spagnolo: [docs/referencia.md](docs/referencia.md).
@@ -60,6 +61,7 @@ I dati della mappa sono © i collaboratori di OpenStreetMap (ODbL) e vengono sca
 | --- | --- |
 | `search_places`, `search_address`, `get_place_details` | Cercare luoghi, strade e indirizzi; vedere i dettagli di un risultato |
 | `describe_point` | Descrivere delle coordinate (comune, provincia, codice postale, strada e luogo più vicini) |
+| `warnings_at` | Allerte meteo (gialla, arancione, rossa) che riguardano un punto o un luogo, lette dal livello di mcp-meteo |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Spostare il visualizzatore e aggiungere o togliere segnaposto in diretta |
 | `route`, `clear_route` | Percorso A→B offline (auto, a piedi, bici) e rimuoverlo dal visualizzatore |
 | `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Gestire le mappe scaricate |

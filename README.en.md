@@ -12,6 +12,7 @@ Once the map of your region is downloaded, it **needs no Internet**: search, map
 - Calculates A→B routes offline (car, on foot or by bike) and draws them in the viewer; you can reshape a route by dragging the line.
 - Set A and B with the mouse (right-click on the map) or by typing.
 - Reads a USB GPS/GNSS receiver and shows your position.
+- Draws on the map the layers other servers on your computer offer (for example, the weather warnings from mcp-meteo) and answers “is there a warning in Requena?”.
 - Inside KASAII, “💬 Add to chat” sends the route to the message box.
 
 Extended documentation (API, `mcp.json`, technical notes), in Spanish only: [docs/referencia.md](docs/referencia.md).
@@ -60,6 +61,7 @@ The map data is © OpenStreetMap contributors (ODbL) and is downloaded from Geof
 | --- | --- |
 | `search_places`, `search_address`, `get_place_details` | Search places, streets and addresses; see a result's details |
 | `describe_point` | Describe a pair of coordinates (nearest municipality, province, postcode, street and place) |
+| `warnings_at` | Weather warnings (yellow, orange, red) that affect a point or place, read from the mcp-meteo layer |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Move the viewer and add or remove markers live |
 | `route`, `clear_route` | Offline A→B route (car, on foot, bike) and remove it from the viewer |
 | `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Manage the downloaded maps |

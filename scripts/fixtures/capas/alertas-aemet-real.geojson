@@ -1,0 +1,630 @@
+{
+ "type": "FeatureCollection",
+ "source": "AEMET",
+ "attribution": "Datos de AEMET (Agencia Estatal de Meteorología). © AEMET, citada como autora: https://www.aemet.es/es/nota_legal",
+ "updated": "2026-12-20T08:00:45+00:00",
+ "checked": "__CHECKED__",
+ "max_age_min": 60,
+ "coverage": [
+  [
+   -9.7,
+   35.1,
+   4.6,
+   44.0
+  ],
+  [
+   -18.4,
+   27.4,
+   -13.2,
+   29.6
+  ]
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261219095901.754801VIRM20201797674341",
+    "level": "naranja",
+    "phenomenon": "VI",
+    "phenomenon_name": "Vientos",
+    "title": "Aviso de vientos de nivel naranja. Bizkaia litoral",
+    "onset": "2026-12-20T00:00:00+01:00",
+    "expires": "2026-12-20T20:59:59+01:00",
+    "measure": "Rachas máximas: 110 km/h",
+    "probability": "40%-70%",
+    "description": "Rachas máximas: 110 km/h. Viento de componente oeste.",
+    "areas": [
+     "Bizkaia litoral"
+    ],
+    "coastal": false,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -3.15,
+        43.31
+       ],
+       [
+        -3.15,
+        43.35
+       ],
+       [
+        -3.11,
+        43.35
+       ],
+       [
+        -3.11,
+        43.36
+       ],
+       [
+        -3.01,
+        43.34
+       ],
+       [
+        -3.03,
+        43.37
+       ],
+       [
+        -2.99,
+        43.39
+       ],
+       [
+        -2.94,
+        43.44
+       ],
+       [
+        -2.81,
+        43.43
+       ],
+       [
+        -2.75,
+        43.46
+       ],
+       [
+        -2.72,
+        43.42
+       ],
+       [
+        -2.62,
+        43.39
+       ],
+       [
+        -2.56,
+        43.39
+       ],
+       [
+        -2.54,
+        43.37
+       ],
+       [
+        -2.49,
+        43.37
+       ],
+       [
+        -2.43,
+        43.33
+       ],
+       [
+        -2.42,
+        43.33
+       ],
+       [
+        -2.41,
+        43.32
+       ],
+       [
+        -2.44,
+        43.29
+       ],
+       [
+        -2.42,
+        43.27
+       ],
+       [
+        -2.46,
+        43.22
+       ],
+       [
+        -2.5,
+        43.21
+       ],
+       [
+        -2.55,
+        43.23
+       ],
+       [
+        -2.66,
+        43.22
+       ],
+       [
+        -2.72,
+        43.24
+       ],
+       [
+        -2.75,
+        43.27
+       ],
+       [
+        -2.77,
+        43.24
+       ],
+       [
+        -2.94,
+        43.28
+       ],
+       [
+        -3.0,
+        43.3
+       ],
+       [
+        -3.08,
+        43.33
+       ],
+       [
+        -3.15,
+        43.31
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261219175951.692501NENV21231797703191",
+    "level": "amarillo",
+    "phenomenon": "NE",
+    "phenomenon_name": "Nevadas",
+    "title": "Aviso de nevadas de nivel amarillo. Valle de Arán",
+    "onset": "2026-12-21T08:00:00+01:00",
+    "expires": "2026-12-21T23:59:59+01:00",
+    "measure": "Acumulación de nieve en 24 horas: 5 cm",
+    "probability": "40%-70%",
+    "description": "Acumulación de nieve en 24 horas: 5 cm. Cota de nieve entre 900 y 1100 m. Esta acumulación se espera por encima de 1100-1300 m. Ventisca asociada. En todo el período se pueden acumular hasta 40 cm.",
+    "areas": [
+     "Valle de Arán"
+    ],
+    "coastal": false,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        1.04,
+        42.79
+       ],
+       [
+        1.02,
+        42.73
+       ],
+       [
+        0.98,
+        42.69
+       ],
+       [
+        0.94,
+        42.59
+       ],
+       [
+        0.92,
+        42.59
+       ],
+       [
+        0.89,
+        42.63
+       ],
+       [
+        0.84,
+        42.61
+       ],
+       [
+        0.81,
+        42.62
+       ],
+       [
+        0.77,
+        42.61
+       ],
+       [
+        0.71,
+        42.62
+       ],
+       [
+        0.7,
+        42.66
+       ],
+       [
+        0.66,
+        42.69
+       ],
+       [
+        0.68,
+        42.71
+       ],
+       [
+        0.65,
+        42.77
+       ],
+       [
+        0.67,
+        42.81
+       ],
+       [
+        0.66,
+        42.84
+       ],
+       [
+        0.71,
+        42.86
+       ],
+       [
+        0.78,
+        42.84
+       ],
+       [
+        0.86,
+        42.83
+       ],
+       [
+        0.93,
+        42.79
+       ],
+       [
+        0.96,
+        42.81
+       ],
+       [
+        0.99,
+        42.79
+       ],
+       [
+        1.04,
+        42.79
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261220072827.713603COCO20231797751707",
+    "level": "naranja",
+    "phenomenon": "CO",
+    "phenomenon_name": "Costeros",
+    "title": "Aviso de costeros de nivel naranja. Costa - Miño de Pontevedra",
+    "onset": "2026-12-20T13:00:00+01:00",
+    "expires": "2026-12-20T23:59:59+01:00",
+    "measure": "Costeros",
+    "probability": "mayor 70%",
+    "description": "Mar combinada del noroeste de 6 a 8 m.",
+    "areas": [
+     "Costa - Miño de Pontevedra"
+    ],
+    "coastal": true,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -8.88,
+        41.96
+       ],
+       [
+        -8.88,
+        41.88
+       ],
+       [
+        -8.85,
+        41.88
+       ],
+       [
+        -8.83,
+        41.9
+       ],
+       [
+        -8.85,
+        41.87
+       ],
+       [
+        -8.92,
+        41.85
+       ],
+       [
+        -9.04,
+        41.83
+       ],
+       [
+        -9.12,
+        41.83
+       ],
+       [
+        -9.29,
+        41.83
+       ],
+       [
+        -9.31,
+        41.83
+       ],
+       [
+        -9.32,
+        41.9
+       ],
+       [
+        -9.21,
+        41.92
+       ],
+       [
+        -8.88,
+        41.96
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261219104459.659303COCO21071797677099",
+    "level": "amarillo",
+    "phenomenon": "CO",
+    "phenomenon_name": "Costeros",
+    "title": "Aviso de costeros de nivel amarillo. Costa - Este de La Palma",
+    "onset": "2026-12-21T00:00:00+00:00",
+    "expires": "2026-12-21T06:59:59+00:00",
+    "measure": "Costeros",
+    "probability": "40%-70%",
+    "description": "Mar combinada del norte de 4 a 5 m.",
+    "areas": [
+     "Costa - Este de La Palma"
+    ],
+    "coastal": true,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -17.82,
+        29.17
+       ],
+       [
+        -17.72,
+        29.16
+       ],
+       [
+        -17.65,
+        29.15
+       ],
+       [
+        -17.59,
+        29.12
+       ],
+       [
+        -17.53,
+        29.08
+       ],
+       [
+        -17.48,
+        29.03
+       ],
+       [
+        -17.44,
+        28.98
+       ],
+       [
+        -17.39,
+        28.88
+       ],
+       [
+        -17.36,
+        28.82
+       ],
+       [
+        -17.35,
+        28.76
+       ],
+       [
+        -17.36,
+        28.69
+       ],
+       [
+        -17.37,
+        28.63
+       ],
+       [
+        -17.43,
+        28.51
+       ],
+       [
+        -17.51,
+        28.4
+       ],
+       [
+        -17.79,
+        28.52
+       ],
+       [
+        -17.75,
+        28.59
+       ],
+       [
+        -17.75,
+        28.62
+       ],
+       [
+        -17.77,
+        28.67
+       ],
+       [
+        -17.72,
+        28.73
+       ],
+       [
+        -17.76,
+        28.79
+       ],
+       [
+        -17.78,
+        28.84
+       ],
+       [
+        -17.85,
+        28.83
+       ],
+       [
+        -17.82,
+        29.17
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261218095527.785101VIRM19231797587727",
+    "level": "amarillo",
+    "phenomenon": "VI",
+    "phenomenon_name": "Vientos",
+    "title": "Aviso de vientos de nivel amarillo. Ceuta",
+    "onset": "2026-12-19T12:00:00+01:00",
+    "expires": "2026-12-19T23:59:59+01:00",
+    "measure": "Rachas máximas: 70 km/h",
+    "probability": "40%-70%",
+    "description": "Rachas máximas: 70 km/h. Viento del oeste.",
+    "areas": [
+     "Ceuta"
+    ],
+    "coastal": false,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -5.38,
+        35.91
+       ],
+       [
+        -5.33,
+        35.89
+       ],
+       [
+        -5.34,
+        35.87
+       ],
+       [
+        -5.37,
+        35.88
+       ],
+       [
+        -5.38,
+        35.91
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2.49.0.0.724.0.ES.20261220072827.713603COCO20121797751707",
+    "level": "rojo",
+    "phenomenon": "CO",
+    "phenomenon_name": "Costeros",
+    "title": "Aviso de costeros de nivel rojo. Costa - Miño de Pontevedra",
+    "onset": "2026-12-20T08:00:00+01:00",
+    "expires": "2026-12-20T12:59:59+01:00",
+    "measure": "Costeros",
+    "probability": "40%-70%",
+    "description": "Mar combinada del noroeste de 9 a 12 m. Viento del noroeste de 62 a 74 km/h (fuerza 8). Potencia del oleaje muy alta o extraordinaria, puede superar los 1000 kW/m.",
+    "areas": [
+     "Costa - Miño de Pontevedra"
+    ],
+    "coastal": true,
+    "source": "AEMET"
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -8.88,
+        41.96
+       ],
+       [
+        -8.88,
+        41.88
+       ],
+       [
+        -8.85,
+        41.88
+       ],
+       [
+        -8.83,
+        41.9
+       ],
+       [
+        -8.85,
+        41.87
+       ],
+       [
+        -8.92,
+        41.85
+       ],
+       [
+        -9.04,
+        41.83
+       ],
+       [
+        -9.12,
+        41.83
+       ],
+       [
+        -9.29,
+        41.83
+       ],
+       [
+        -9.31,
+        41.83
+       ],
+       [
+        -9.32,
+        41.9
+       ],
+       [
+        -9.21,
+        41.92
+       ],
+       [
+        -8.88,
+        41.96
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

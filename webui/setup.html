@@ -145,6 +145,7 @@ body.embed h1,body.embed .sub{display:none}
   </div>
  </section>
 
+
  <section class="card" id="finishcard">
   <div class="actions" style="margin-top:0">
    <button id="finish" class="ghost" data-t="finish"></button>
@@ -423,6 +424,7 @@ $("tm-reproc").onclick=async()=>{
   cur=id;curName=id;busy=true;$("prog").classList.remove("hidden");$("routecard").classList.add("hidden");
   clearInterval(poll);poll=setInterval(async()=>{await tick();if(!busy){clearInterval(poll);loadTools()}},1000);tick();
 };
+
 window.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue=""}});
 init();
 </script>

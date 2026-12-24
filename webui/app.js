@@ -91,12 +91,14 @@
     { id: "water", label: _("Agua y costa"), color: "#1f4a73", layers: ["water", "waterway", "coastline"] },
     { id: "boundary", label: _("Límites administrativos"), color: "#8b9bb4", dash: true, layers: ["boundary"] },
   ];
+  const DYN = [];                                          // grupos de la leyenda que añaden otros servidores (capas)
+  const allLegend = () => LEGEND.concat(DYN);
   let legendOff = new Set();
   try { legendOff = new Set(JSON.parse(localStorage.getItem("mcpmaps.legendOff") || "[]")); } catch (_e) { /* sin almacenamiento */ }
   function saveLegend() { try { localStorage.setItem("mcpmaps.legendOff", JSON.stringify([...legendOff])); } catch (_e) { /* ok */ } }
   function applyLegend() {
     if (!map || !map.isStyleLoaded || !map.getStyle()) return;
-    LEGEND.forEach((g) => {
+    allLegend().forEach((g) => {
       const vis = legendOff.has(g.id) ? "none" : "visible";
       (g.layers || []).forEach((l) => { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", vis); });
       if (g.dom) document.body.classList.toggle("hide-" + g.dom, legendOff.has(g.id));
@@ -105,7 +107,7 @@
   function buildLegend() {
     const box = $("legend-list");
     box.innerHTML = "";
-    LEGEND.forEach((g) => {
+    allLegend().forEach((g) => {
       const row = document.createElement("label"); row.className = "lg-row";
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !legendOff.has(g.id);
       cb.addEventListener("change", () => { if (cb.checked) legendOff.delete(g.id); else legendOff.add(g.id); saveLegend(); applyLegend(); });
@@ -144,7 +146,7 @@
   $("opt-mode").addEventListener("change", sendPrefs);
   $("opt-trails").addEventListener("change", sendPrefs);
   $("legend-all").addEventListener("click", () => { legendOff.clear(); saveLegend(); buildLegend(); applyLegend(); });
-  $("legend-none").addEventListener("click", () => { LEGEND.forEach((g) => legendOff.add(g.id)); saveLegend(); buildLegend(); applyLegend(); });
+  $("legend-none").addEventListener("click", () => { allLegend().forEach((g) => legendOff.add(g.id)); saveLegend(); buildLegend(); applyLegend(); });
   buildLegend();
 
   // ---------------------------------------------------------------- mapa
@@ -165,10 +167,14 @@
     map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: "© OpenStreetMap contributors · local" }));
     map.on("style.load", applyLegend);                      // también tras cambiar de mapa (setStyle)
     map.on("load", () => { mapReady = true; applyLegend(); pending.splice(0).forEach((f) => f()); refreshLabels(); });
-    map.on("styledata", () => { if (currentRoute && !map.getSource("route")) paintRoute(); });
+    map.on("styledata", () => {
+      if (currentRoute && !map.getSource("route")) paintRoute();
+      Object.keys(extData).forEach((k) => { if (!map.getSource(lid(k))) paintExt(k); });   // tras cambiar de mapa
+    });
     let t = null;
     map.on("moveend", () => { clearTimeout(t); t = setTimeout(refreshLabels, 250); });
     map.on("click", (e) => {
+      if (showLayerPopup(e)) return;                     // sobre un aviso u otra capa externa: su información
       openCtx(e);
     });
     map.on("contextmenu", openCtx);                       // clic derecho / pulsación larga en táctil
@@ -213,6 +219,86 @@
         return new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lon, p.lat]).addTo(map);
       });
     } catch (_e) { /* sin datos aún */ }
+  }
+
+  // ---------------------------------------------------------------- capas de otros servidores (p. ej. avisos de mcp-meteo)
+  const extData = {};                                      // clave → {meta, geo}: para repintar tras cambiar de mapa
+  const lid = (k) => "ext-" + k.replace(/[^a-z0-9]/gi, "_");
+  const extIds = () => Object.keys(extData).flatMap((k) => [lid(k) + "-fill", lid(k) + "-line", lid(k) + "-pt"]);
+  const LV = ["#94a3b8", "#facc15", "#fb923c", "#ef4444"];
+  const layerTitle = (m) => {
+    const t = m.title || {}; const l = I18N.lang();
+    return t[l] || t.en || t.es || Object.values(t)[0] || m.id;
+  };
+  function removeExt(k) {
+    if (!map) return;
+    ["-fill", "-line", "-pt"].forEach((x) => { if (map.getLayer(lid(k) + x)) map.removeLayer(lid(k) + x); });
+    if (map.getSource(lid(k))) map.removeSource(lid(k));
+  }
+  function paintExt(k) {
+    const e = extData[k]; if (!e || !map || !map.getStyle()) return;
+    removeExt(k);
+    const id = lid(k), alerts = e.meta.kind === "alerts";
+    const col = alerts ? ["match", ["get", "_level"], 1, LV[1], 2, LV[2], 3, LV[3], LV[0]] : ["coalesce", ["get", "color"], "#38bdf8"];
+    const before = map.getLayer("route-casing") ? "route-casing" : undefined;
+    map.addSource(id, { type: "geojson", data: e.geo });
+    map.addLayer({ id: id + "-fill", type: "fill", source: id, filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": col, "fill-opacity": alerts ? 0.35 : 0.25 } }, before);
+    map.addLayer({ id: id + "-line", type: "line", source: id, filter: ["in", ["geometry-type"], ["literal", ["Polygon", "LineString"]]],
+      paint: { "line-color": col, "line-width": alerts ? 2 : 3, "line-opacity": 0.9 } }, before);
+    map.addLayer({ id: id + "-pt", type: "circle", source: id, filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-color": col, "circle-radius": 6, "circle-stroke-color": "#0b1d33", "circle-stroke-width": 1.5 } }, before);
+    const g = DYN.find((x) => x.id === "layer:" + k);
+    if (g) g.layers = [id + "-fill", id + "-line", id + "-pt"];
+    applyLegend();
+  }
+  const fmtDT = (s) => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString(I18N.lang(), { dateStyle: "short", timeStyle: "short" }); };
+  function showLayerPopup(e) {
+    const ids = extIds().filter((i) => map.getLayer(i));
+    if (!ids.length) return false;
+    const fs = map.queryRenderedFeatures(e.point, { layers: ids });
+    if (!fs.length) return false;
+    const seen = new Set(), list = [], attr = new Set();
+    fs.forEach((f) => { const k = Object.keys(extData).find((x) => lid(x) === f.source); if (k && extData[k].meta.attribution) attr.add(extData[k].meta.attribution); });
+    fs.sort((a, b) => (b.properties._level || 0) - (a.properties._level || 0)).forEach((f) => {
+      const key = JSON.stringify(f.properties); if (!seen.has(key)) { seen.add(key); list.push(f.properties); }
+    });
+    const box = document.createElement("div");
+    list.slice(0, 5).forEach((p) => {
+      const d = document.createElement("div"); d.style.marginBottom = "6px";
+      const s = document.createElement("strong");
+      const lvl = p._level ? [_("Aviso amarillo"), _("Aviso naranja"), _("Aviso rojo")][p._level - 1] + " · " : "";
+      s.textContent = lvl + (p.title || p.headline || p.name || p.phenomenon_name || "");
+      d.appendChild(s);
+      const line = (t) => { if (t) { d.appendChild(document.createElement("br")); d.appendChild(document.createTextNode(t)); } };
+      if (p.onset && p.expires) line(`${fmtDT(p.onset)} – ${fmtDT(p.expires)}`);
+      if (p.measure && !(p.description || "").includes(p.measure)) line(p.measure);
+      line(p.description);
+      if (p.source) line(_("Fuente: {0}", p.source));
+      box.appendChild(d);
+    });
+    attr.forEach((t) => { const d = document.createElement("div"); d.style.cssText = "font-size:.8em;opacity:.7"; d.textContent = t; box.appendChild(d); });
+    new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+    return true;
+  }
+  async function applyLayers(list) {
+    const keep = new Set(list.map((l) => l.id));
+    Object.keys(extData).filter((k) => !keep.has(k)).forEach((k) => { removeExt(k); delete extData[k]; });
+    DYN.length = 0;
+    for (const m of list) {
+      const old = extData[m.id];
+      DYN.push({ id: "layer:" + m.id, color: m.kind === "alerts" ? "#fb923c" : "#38bdf8",
+        label: layerTitle(m) + (m.status === "stale" ? " (" + _("datos antiguos") + ")" : ""),
+        layers: old ? [lid(m.id) + "-fill", lid(m.id) + "-line", lid(m.id) + "-pt"] : [] });
+      if (m.status === "unavailable") { removeExt(m.id); delete extData[m.id]; DYN.pop(); continue; }
+      if (!old || old.meta.version !== m.version) {
+        try {
+          const geo = await api("/api/layer?id=" + encodeURIComponent(m.id));
+          extData[m.id] = { meta: m, geo }; whenReady(() => paintExt(m.id));
+        } catch (_e) { /* se reintentará con el siguiente evento */ }
+      } else old.meta = m;
+    }
+    buildLegend(); applyLegend();
   }
 
   function popupNode(m) {
@@ -719,7 +805,9 @@
       applyRoute(s.route, false);
       applyGps(s.gps);
       applyPrefs(s.prefs);
+      applyLayers(s.layers || []);
     });
+    es.addEventListener("layers", (e) => applyLayers(JSON.parse(e.data).layers || []));
     es.addEventListener("prefs", (e) => applyPrefs(JSON.parse(e.data).prefs));
     es.addEventListener("reset", (e) => doReset(JSON.parse(e.data)));
     es.addEventListener("view", (e) => applyView(JSON.parse(e.data).view));

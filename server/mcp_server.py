@@ -31,6 +31,7 @@ import gps
 import i18n
 import map_manager
 import osm_engine
+import layers
 import routing
 import security
 import viewer_state
@@ -59,6 +60,10 @@ HOW TO SEARCH
 - search_address(street, locality, number?): use it for postal-style requests such as
   "Calle Real numero 1 del pueblo de Tielmes" -> street="Calle Real", locality="Tielmes", number="1".
 - get_place_details(id): full details of a result id returned by a search.
+- "CENTRE / SHOW / FIND X ON THE MAP" (a town, street, shop...): ONE call, show_on_map(query="X"), e.g.
+  show_on_map(query="Requena") or show_on_map(query="Requena, Valencia", zoom=13). NEVER download_map for this:
+  the installed maps (list_installed_maps) are already searchable; download_map is only when the user asks to
+  download a new region. Do not write facts about the place that no tool returned.
 - show_on_map(query | place_ids | lat+lon): puts markers on the map panel and centres it.
   THE USER HAS A LIVE MAP PANEL NEXT TO THE CHAT. These tools draw on it directly: when show_on_map, set_map_view
   or route return without "error", the user ALREADY SEES the map. Just say "Ya lo tienes en el mapa" (in the user's
@@ -90,6 +95,11 @@ HOW TO SEARCH
   show it, route(destination="lat,lon") for a route.
 - Distances in results come with "distance_text" ("559 m", "1.2 km"): copy it as is, never convert or recompute.
 - The user can click on the map and copy the coordinates, then paste them in the chat. Every show_on_map / route replaces what was drawn before; reset_map() clears the viewer.
+- WEATHER WARNINGS: "¿hay avisos / alerta de lluvia, nieve, viento, calor, temporal en X?" → warnings_at(query="X")
+  (or lat+lon). The data comes from the weather server (mcp-meteo) through the map layer; the map draws the same
+  warnings by itself. Say "no hay avisos" ONLY when status is "ok"; for "no_data", "stale", "outside_coverage" or
+  "unknown_coverage" follow the "message" (you cannot confirm). Name the source and the check time. Never guess a
+  warning from the season or the place.
 - Other tools: list_installed_maps, list_geofabrik_regions, download_map, get_download_status,
   set_map_view, add_map_markers, clear_map_markers, get_map_state.
 
@@ -108,7 +118,11 @@ SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 # Tools
 # --------------------------------------------------------------------------
 def tool_search_places(query: str, limit: int = 10, kind: str = "any") -> dict:
-    return osm_engine.search(query, limit=limit, kind=kind)
+    res = osm_engine.search(query, limit=limit, kind=kind)
+    if res.get("results"):
+        res["next_step"] = ("To show/centre one of these on the map call show_on_map(place_ids=[id]) (or "
+                            "show_on_map(query=...)). region_map is the already installed map: do NOT download anything.")
+    return res
 
 
 def tool_search_address(street: str, locality: str = "", number: str = "") -> dict:
@@ -144,7 +158,15 @@ def tool_list_geofabrik_regions(parent: str | None = None) -> dict:
         return {"error": str(e)}
 
 
-def tool_download_map(region: str, province: str = "", city: str = "") -> dict:
+def tool_download_map(region: str, province: str = "", city: str = "", force: bool = False) -> dict:
+    key = (region or "").strip().lower().strip("/").split("/")[-1]
+    have = [m for m in map_manager.list_maps() if m.get("exists") and key in
+            ((m.get("id") or "").lower(), (m.get("name") or "").lower())]
+    if have and not force:
+        return {"ok": False, "already_installed": True, "id": have[0].get("id"),
+                "error": f"The map '{have[0].get('id')}' is ALREADY INSTALLED: nothing to download. To show or centre a "
+                         "place use show_on_map(query='place name') or set_map_view(lat, lon, zoom). Downloading is only "
+                         "for adding a region that list_installed_maps does not show (or force=true to refresh it)."}
     res = map_manager.download_map(region, province, city)
     if res.get("ok"):
         config.mark_setup_done()     # el usuario ya eligió mapa por el chat: no hace falta la página de configuración
@@ -207,7 +229,9 @@ def tool_show_on_map(query: str | None = None, place_ids: list[str] | None = Non
     if zoom is not None and len(places) == 1:
         viewer_state.set_view(places[0]["lat"], places[0]["lon"], zoom)
     return {"shown": len(places), "message": "Shown in the map panel next to the chat. The user can see it now; "
-            "do not say you cannot display maps and do not send external map links.",
+            "do not say you cannot display maps and do not send external map links. Reply in ONE short sentence in the "
+            "user's language (e.g. 'Ya lo tienes en el mapa: <name>, <municipality>'); add NO facts about the place "
+            "(history, population, distances) that the tools did not return.",
             "places": [{"id": p["id"], "name": p["name"], "municipality": p.get("municipality"),
                         "lat": p["lat"], "lon": p["lon"]} for p in places]}
 
@@ -288,6 +312,25 @@ def tool_gps_rescan() -> dict:
     return {"ok": True, "message": "Buscando receptores GPS…"}
 
 
+def tool_warnings_at(lat: float | None = None, lon: float | None = None, query: str | None = None,
+                     since: str | None = None, until: str | None = None) -> dict:
+    where = None
+    if (lat is None or lon is None) and query:
+        found = osm_engine.search(query, limit=5)["results"]
+        if not found:
+            return {"status": "error", "warnings": [], "message": f"'{query}' was not found in the local maps. "
+                    "Ask for another name or use lat/lon. Do NOT say there are no warnings."}
+        pick = next((r for r in found if r["category"] == "place"), found[0])
+        lat, lon = pick["lat"], pick["lon"]
+        where = {"name": pick["name"], "municipality": pick.get("municipality"), "province": pick.get("province")}
+    if lat is None or lon is None:
+        return {"status": "error", "warnings": [], "message": "Give lat and lon, or a place name in 'query'."}
+    res = layers.at_point(float(lat), float(lon), since, until)
+    if where:
+        res["place"] = where
+    return res
+
+
 def tool_get_map_state() -> dict:
     return viewer_state.get_state()
 
@@ -318,19 +361,23 @@ TOOLS = {
         "parameters": _obj({"osm_id": _S}, ["osm_id"]),
         "handler": tool_get_place_details},
     "list_installed_maps": {
-        "description": "Lista los mapas instalados y cuál está activo.",
+        "description": "List the installed maps and which one is active. These are the data you can search; a search result's region_map is one of these ids.",
         "parameters": _obj({}), "handler": tool_list_installed_maps},
     "list_geofabrik_regions": {
-        "description": "Estructura del repositorio Geofabrik (funciona offline con la caché). "
-                       "Sin 'parent' devuelve continentes; con parent='europe' devuelve sus estados.",
+        "description": "Geofabrik region tree (works offline from the cache). "
+                       "Without 'parent' it returns continents; with parent='europe' its countries, and so on down. "
+                       "Region ids are lowercase (e.g. 'spain'); only needed before download_map.",
         "parameters": _obj({"parent": _S}), "handler": tool_list_geofabrik_regions},
     "download_map": {
-        "description": "Descarga e instala el mapa de un Estado (id Geofabrik, ej. 'spain'). "
-                       "province y city son opcionales y solo sirven para centrar el mapa al arrancar.",
-        "parameters": _obj({"region": _S, "province": _S, "city": _S}, ["region"]),
+        "description": "ONLY when the user asks to download/install a NEW map region (id Geofabrik, e.g. 'spain'). "
+                       "NEVER use it to find, show or centre a place: for that use show_on_map or set_map_view. "
+                       "Check list_installed_maps first; an installed region is refused. "
+                       "province and city are optional and only used to centre the map at start-up.",
+        "parameters": _obj({"region": _S, "province": _S, "city": _S, "force": {"type": "boolean", "default": False}},
+                           ["region"]),
         "handler": tool_download_map},
     "get_download_status": {
-        "description": "Progreso de las descargas/procesados de mapas.",
+        "description": "Progress of map downloads/processing.",
         "parameters": _obj({"id": _S}), "handler": tool_get_download_status},
     "route": {
         "description": "Compute an OFFLINE route from A to B and draw it on the map viewer. origin/destination: "
@@ -369,17 +416,18 @@ TOOLS = {
                             "limit": {**_I, "default": 5}, "zoom": _N, "lat": _N, "lon": _N, "name": _S}),
         "handler": tool_show_on_map},
     "set_map_view": {
-        "description": "Centra el visor en lat/lon con zoom, o encuadra un bbox [oeste,sur,este,norte].",
+        "description": "Centre the map panel on lat/lon with a zoom (12 town, 15 street), or fit a bbox [west,south,east,north]. "
+                       "Needs coordinates; if you only have a place NAME use show_on_map(query=...) instead.",
         "parameters": _obj({"lat": _N, "lon": _N, "zoom": _N,
                             "bbox": {"type": "array", "items": _N}}),
         "handler": tool_set_map_view},
     "add_map_markers": {
-        "description": "Añade (o reemplaza) marcadores en el visor. Cada marcador: {lat, lon, name?, description?}.",
+        "description": "Add (or replace) markers on the map panel. Each marker: {lat, lon, name?, description?}.",
         "parameters": _obj({"markers": {"type": "array", "items": {"type": "object"}},
                             "replace": {"type": "boolean", "default": False}}, ["markers"]),
         "handler": tool_add_map_markers},
     "clear_map_markers": {
-        "description": "Quita todos los marcadores del visor.",
+        "description": "Remove all markers from the map panel.",
         "parameters": _obj({}), "handler": tool_clear_map_markers},
     "reset_map": {
         "description": "Clear the map viewer: markers and route. Use it before starting an "
@@ -390,6 +438,14 @@ TOOLS = {
                        "nearest place (with distance_text). Use it when the user's message contains lat/lon "
                        "(for example coordinates they copied from the map and pasted in the chat).",
         "parameters": _obj({"lat": _N, "lon": _N}, ["lat", "lon"]), "handler": tool_describe_point},
+    "warnings_at": {
+        "description": "Weather warnings (yellow/orange/red) that affect a point, now and in the next 24 h, read from the "
+                       "weather server's map layer (mcp-meteo). Give lat+lon OR a place name in 'query'. Optional "
+                       "since/until (ISO 8601) for another period, e.g. tomorrow. Read 'status' and 'message' in the "
+                       "result and NEVER say there are no warnings unless status is 'ok'. For forecasts or anything else "
+                       "about weather use the weather server's own tools.",
+        "parameters": _obj({"lat": _N, "lon": _N, "query": _S, "since": _S, "until": _S}),
+        "handler": tool_warnings_at},
     "get_map_state": {
         "description": "Vista y marcadores actuales del visor.",
         "parameters": _obj({}), "handler": tool_get_map_state},
@@ -467,7 +523,7 @@ async def _handle_rpc(msg: dict):
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "mcp-maps", "version": "1.2.3"},
+                   "serverInfo": {"name": "mcp-maps", "version": "1.4.0"},
                    "instructions": INSTRUCTIONS})
     if method == "ping":
         return ok({})
@@ -637,12 +693,14 @@ async def amain() -> None:
     logger.info("WebUI + API escuchando en http://%s:%d", cfg["webui_host"], wport)
     logger.info("Tools: %s", ", ".join(TOOLS))
     gps.start(cfg, on_update=viewer_state.set_gps)
+    layers.start(cfg)                 # capas de otros servidores MCP de este equipo (solo 127.0.0.1)
 
     stop = asyncio.Event()
     _install_signals(loop, stop)
     await stop.wait()
     logger.info("Cerrando…")
     gps.stop()
+    layers.stop()
     for r in runners:
         await r.cleanup()
 

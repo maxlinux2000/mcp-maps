@@ -12,6 +12,7 @@ Una vez descargado el mapa de tu región, **no necesita Internet**: la búsqueda
 - Calcula rutas A→B sin conexión (coche, a pie o en bici) y las dibuja en el visor; se pueden desviar arrastrando la línea.
 - Marca A y B con el ratón (clic derecho en el mapa) o escribiendo.
 - Lee un receptor GPS/GNSS USB y muestra tu posición.
+- Dibuja sobre el mapa las capas de otros servidores del equipo (por ejemplo, los avisos meteorológicos de mcp-meteo) y responde «¿hay avisos en Requena?».
 - Dentro de KASAII, «💬 Añadir al chat» envía la ruta al cuadro de mensaje.
 
 Documentación ampliada (API, `mcp.json`, notas técnicas), solo en español: [docs/referencia.md](docs/referencia.md).
@@ -60,6 +61,7 @@ Los datos del mapa son © colaboradores de OpenStreetMap (ODbL) y se descargan d
 | --- | --- |
 | `search_places`, `search_address`, `get_place_details` | Buscar lugares, calles y direcciones; ver los detalles de un resultado |
 | `describe_point` | Describir unas coordenadas (municipio, provincia, código postal, calle y lugar más cercanos) |
+| `warnings_at` | Avisos meteorológicos (amarillo, naranja, rojo) que afectan a un punto o lugar, leídos de la capa de mcp-meteo |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Mover el visor y poner o quitar marcadores en vivo |
 | `route`, `clear_route` | Ruta A→B sin conexión (coche, a pie, bici) y quitarla del visor |
 | `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Gestionar los mapas descargados |

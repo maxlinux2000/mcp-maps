@@ -24,6 +24,7 @@ _state: dict[str, Any] = {
     "markers": [],
     "route": None,       # {"shape": [[lat,lon],…], "origin":…, "destination":…, "distance_km":…, "duration_min":…}
     "gps": None,         # última posición GPS válida
+    "layers": [],        # capas de otros servidores (solo metadatos; el GeoJSON se pide a /api/layer)
     "prefs": {"mode": "auto", "prefer_trails": False},   # opciones de ruta elegidas en el visor
     "version": 0,
     "updated_at": 0.0,
@@ -162,6 +163,12 @@ def set_prefs(mode: str | None = None, prefer_trails: bool | None = None) -> dic
     v = _bump()
     publish("prefs", {"prefs": prefs, "version": v})
     return prefs
+
+
+def set_layers(metas: list[dict]) -> None:
+    with _lock:
+        _state["layers"] = list(metas)
+    publish("layers", {"layers": list(metas)})
 
 
 def set_gps(snap: dict | None) -> None:

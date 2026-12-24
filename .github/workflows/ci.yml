@@ -54,3 +54,9 @@ jobs:
           test -f "$RUNNER_TEMP/maps/mcp.json"
       - name: Prueba de humo del servidor
         run: python scripts/smoke_test.py "${{ runner.temp }}/maps"
+      - name: Capas de otros servidores (servidor falso en 127.0.0.1, avisos reales guardados)
+        shell: bash
+        run: |
+          D="$RUNNER_TEMP/maps"
+          if [ -x "$D/.venv/bin/python" ]; then PY="$D/.venv/bin/python"; else PY="$D/.venv/Scripts/python.exe"; fi
+          "$PY" scripts/test_layers.py

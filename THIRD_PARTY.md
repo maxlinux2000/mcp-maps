@@ -37,5 +37,11 @@ MCP Maps licence: **GPL-3.0-or-later** (see `LICENSE`). Everything below is by o
 | --- | --- | --- |
 | Mapas (extractos `.osm.pbf`) | ODbL 1.0 · © colaboradores de OpenStreetMap | https://www.openstreetmap.org/copyright, extractos de https://download.geofabrik.de/ |
 
+
 La atribución «© OpenStreetMap contributors» es obligatoria y aparece en el visor y en la página de configuración.
 The attribution “© OpenStreetMap contributors” is mandatory and is shown in the viewer and on the setup page.
+
+## Datos de prueba · Test data
+
+`scripts/fixtures/capas/alertas-aemet-real.geojson` contiene avisos reales de AEMET (20-dic-2026), convertidos a GeoJSON, solo para las pruebas. © AEMET; uso y reproducción autorizados citando a AEMET como autora (https://www.aemet.es/es/nota_legal). MCP Maps no se conecta a AEMET.
+

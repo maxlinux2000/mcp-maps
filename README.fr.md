@@ -12,6 +12,7 @@ Une fois la carte de votre région téléchargée, **plus besoin d'Internet** : 
 - Calcule des itinéraires A→B hors ligne (voiture, à pied ou à vélo) et les trace dans la visionneuse ; on peut les modifier en faisant glisser la ligne.
 - Placez A et B à la souris (clic droit sur la carte) ou en saisissant le texte.
 - Lit un récepteur GPS/GNSS USB et affiche votre position.
+- Affiche sur la carte les couches proposées par d'autres serveurs de l'ordinateur (par exemple les alertes météo de mcp-meteo) et répond à « y a-t-il une alerte à Requena ? ».
 - Dans KASAII, « 💬 Ajouter au chat » envoie l'itinéraire dans la zone de message.
 
 Documentation détaillée (API, `mcp.json`, notes techniques), uniquement en espagnol : [docs/referencia.md](docs/referencia.md).
@@ -60,6 +61,7 @@ Les données cartographiques sont © les contributeurs d'OpenStreetMap (ODbL) et
 | --- | --- |
 | `search_places`, `search_address`, `get_place_details` | Chercher des lieux, des rues et des adresses ; voir le détail d'un résultat |
 | `describe_point` | Décrire des coordonnées (commune, province, code postal, rue et lieu les plus proches) |
+| `warnings_at` | Alertes météo (jaune, orange, rouge) concernant un point ou un lieu, lues dans la couche de mcp-meteo |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Déplacer la visionneuse et ajouter ou retirer des repères en direct |
 | `route`, `clear_route` | Itinéraire A→B hors ligne (voiture, à pied, vélo) et le retirer de la visionneuse |
 | `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Gérer les cartes téléchargées |

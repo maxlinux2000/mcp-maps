@@ -275,5 +275,10 @@
  "No se pudo copiar el programa a {0}: {1}": "The program could not be copied to {0}: {1}",
  "Desinstalado (servicios antiguos eliminados). La carpeta {0} se conserva: bórrala a mano si quieres quitar los mapas.": "Uninstalled (old services removed). The folder {0} is kept: delete it by hand to remove the maps.",
  "ERROR: {0}": "ERROR: {0}",
- "Los datos del mapa son © colaboradores de OpenStreetMap, con licencia ODbL (https://www.openstreetmap.org/copyright). Se descargan de Geofabrik y hay que citar su autoría.": "The map data is © OpenStreetMap contributors, licensed under the ODbL (https://www.openstreetmap.org/copyright). It is downloaded from Geofabrik and must be attributed."
+ "Los datos del mapa son © colaboradores de OpenStreetMap, con licencia ODbL (https://www.openstreetmap.org/copyright). Se descargan de Geofabrik y hay que citar su autoría.": "The map data is © OpenStreetMap contributors, licensed under the ODbL (https://www.openstreetmap.org/copyright). It is downloaded from Geofabrik and must be attributed.",
+ "datos antiguos": "old data",
+ "Aviso amarillo": "Yellow warning",
+ "Aviso naranja": "Orange warning",
+ "Aviso rojo": "Red warning",
+ "Fuente: {0}": "Source: {0}"
 }

@@ -6,7 +6,8 @@ API para el visor (WebUI propia o Maple):
   GET    /api/health
   GET    /api/config              mapa activo, centro, límites, URL de teselas
   GET    /api/state               vista + marcadores actuales (los que dejó el MCP)
-  GET    /api/events              SSE: view | markers | map_installed | download
+  GET    /api/events              SSE: view | markers | layers | map_installed | download
+  GET    /api/layers              capas de otros servidores MCP (metadatos)   GET /api/layer?id=carpeta/id  (GeoJSON)
   POST   /api/view                {lat,lon,zoom} | {bbox:[w,s,e,n]} | {place_id}
   POST   /api/markers             {markers:[...], replace:true, fit:true}
   DELETE /api/markers
@@ -36,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import gps
 import i18n
+import layers
 import map_manager
 import osm_engine
 import routing
@@ -164,6 +166,17 @@ async def api_markers_set(request: Request) -> Response:
 async def api_markers_clear(request: Request) -> Response:
     viewer_state.clear_markers()
     return _json({"ok": True})
+
+
+async def api_layers(request: Request) -> Response:
+    return _json({"layers": layers.list_meta()})
+
+
+async def api_layer(request: Request) -> Response:
+    data = layers.get_data(request.rel_url.query.get("id", ""))
+    if data is None:
+        return _json({"error": "capa no disponible"}, 404)
+    return _json(data)
 
 
 async def api_events(request: Request) -> web.StreamResponse:
@@ -470,6 +483,8 @@ def create_webui_app(cfg: dict | None = None) -> web.Application:
     r.add_get("/api/config", api_config)
     r.add_get("/api/state", api_state)
     r.add_get("/api/events", api_events)
+    r.add_get("/api/layers", api_layers)
+    r.add_get("/api/layer", api_layer)
     r.add_post("/api/view", api_view)
     r.add_post("/api/markers", api_markers_set)
     r.add_delete("/api/markers", api_markers_clear)

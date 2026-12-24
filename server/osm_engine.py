@@ -440,6 +440,24 @@ ROAD_KIND = {
 }
 
 
+def _exact_name_first(run, results: list[dict], split: tuple[list[str], str], limit: int) -> list[dict]:
+    """Si el nombre buscado existe tal cual (p. ej. el pueblo «Requena») en otro municipio de la provincia/región
+    que se escribió como «localidad», va el primero; los resultados de la interpretación por municipio siguen detrás."""
+    name_tokens, loc_text = split
+    want, loc_n = normalize(" ".join(name_tokens)), normalize(loc_text)
+    extra = [r for r in run(name_tokens, None)
+             if normalize(r["name"]) == want
+             and any(loc_n in normalize(r.get(f) or "") for f in ("municipality", "province", "region"))]
+    extra.sort(key=lambda r: 0 if r["category"] == "place" else 1)
+    seen, merged = set(), []
+    for r in extra + results:
+        if r["id"] in seen:
+            continue
+        seen.add(r["id"])
+        merged.append(r)
+    return merged[:limit]
+
+
 def search(query: str, limit: int = 10, kind: str = "any", cfg: dict | None = None) -> dict:
     """Busca lugares/POIs/calles. Sintaxis: 'nombre' | 'nombre, localidad' | 'nombre localidad'."""
     cfg = cfg or load_config()
@@ -471,12 +489,14 @@ def search(query: str, limit: int = 10, kind: str = "any", cfg: dict | None = No
             return results
 
         results: list[dict] = []
+        split: tuple[list[str], str] | None = None      # (palabras del nombre, texto de la localidad)
         if len(parts) >= 2:                       # "nombre, localidad"
             loc = resolve_locality(conn, parts[-1])
             tokens = _tokens(", ".join(parts[:-1]))
             if loc:
                 results = run(tokens, loc)
                 interpreted = {"name": " ".join(tokens), "locality": loc["name"]}
+                split = (tokens, parts[-1])
             else:
                 notes.append(f"Locality '{parts[-1]}' was not found in the local data; "
                              "check the spelling or search without a locality.")
@@ -497,7 +517,10 @@ def search(query: str, limit: int = 10, kind: str = "any", cfg: dict | None = No
                         results = run(name_tokens, loc)
                         if results:
                             interpreted = {"name": " ".join(name_tokens), "locality": loc["name"]}
+                            split = (name_tokens, " ".join(tokens[-k:]))
                             break
+        if split:       # «Requena Valencia»: «Valencia» puede ser la provincia, no el municipio → coincidencia exacta del nombre
+            results = _exact_name_first(run, results, split, limit)
     finally:
         conn.close()
 

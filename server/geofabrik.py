@@ -102,7 +102,12 @@ def find_region(index: dict[str, dict], key: str, mirror: str = DEFAULT_MIRROR) 
     for p in index.values():
         if path_of(p, mirror) == k:
             return p
-    return None
+    kl = k.lower()                                  # «Valencia» == «valencia»; también por nombre si es único
+    for rid, p in index.items():
+        if rid.lower() == kl:
+            return p
+    named = [p for p in index.values() if (p.get("name") or "").lower() == kl and pbf_url(p)]
+    return named[0] if len(named) == 1 else None
 
 
 def lineage(index: dict[str, dict], p: dict) -> list[dict]:
