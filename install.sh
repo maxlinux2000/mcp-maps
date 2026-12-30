@@ -17,6 +17,7 @@ if [ -z "$PY" ]; then
     es*) echo "ERROR: falta Python 3.9 o superior (instala python3 y vuelve a intentarlo)." ;;
     fr*) echo "ERREUR : Python 3.9 ou supérieur est requis (installez python3 puis réessayez)." ;;
     it*) echo "ERRORE: serve Python 3.9 o superiore (installa python3 e riprova)." ;;
+    de*) echo "FEHLER: Python 3.9 oder neuer wird benötigt (installieren Sie python3 und versuchen Sie es erneut)." ;;
     *)   echo "ERROR: Python 3.9 or newer is required (install python3 and try again)." ;;
   esac
   exit 1

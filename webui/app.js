@@ -763,8 +763,37 @@
 
   const selC = $("sel-continent"), selS = $("sel-state"), btnD = $("btn-download");
   const fill = (sel, items, ph) => {
-    sel.innerHTML = `<option value="">${ph}</option>` + items.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("");
+    sel.innerHTML = `<option value="">${ph}</option>` + items.map((i) => `<option value="${esc(i.id)}" data-children="${i.has_children ? 1 : 0}">${esc(i.name)}</option>`).join("");
   };
+  const subBox = $("dl-sub"), hint = $("dl-hint");
+  // Lo que se descargará: la región más concreta elegida (Estado → región → subregión…).
+  function chosen() {
+    const all = [selS, ...subBox.querySelectorAll("select")];
+    for (let i = all.length - 1; i >= 0; i--) {
+      const o = all[i].selectedOptions[0];
+      if (all[i].value) return { id: all[i].value, name: o.textContent, hasChildren: o.dataset.children === "1" };
+    }
+    return null;
+  }
+  function refreshDl() {
+    const c = chosen();
+    btnD.disabled = !c;
+    hint.classList.toggle("hidden", !(c && c.hasChildren));
+    if (c && c.hasChildren) hint.textContent = _("Si no eliges una región, se descargará todo «{0}», que puede ocupar varios GB.", c.name);
+  }
+  async function addLevel(parentId) {
+    const d = await api(`/api/geofabrik/tree?parent=${encodeURIComponent(parentId)}`);
+    if (!d.items || !d.items.length) return;
+    const lab = document.createElement("label"), sp = document.createElement("span"), sel = document.createElement("select");
+    sp.textContent = _("Región (opcional)");
+    fill(sel, d.items, "— " + _("todo") + " —");
+    lab.append(sp, document.createTextNode(" "), sel); subBox.appendChild(lab);
+    sel.addEventListener("change", async () => {
+      while (lab.nextSibling) lab.nextSibling.remove();               // se quitan los niveles de debajo
+      if (sel.value && sel.selectedOptions[0].dataset.children === "1") await addLevel(sel.value);
+      refreshDl();
+    });
+  }
   async function loadContinents() {
     if (selC.options.length > 1) return;
     try {
@@ -774,21 +803,27 @@
     } catch (e) { $("download-status").textContent = _("Sin índice Geofabrik (conéctate una vez a Internet)."); }
   }
   selC.addEventListener("change", async () => {
-    selS.disabled = true; btnD.disabled = true;
+    selS.disabled = true; fill(selS, [], "— " + _("Elige…") + " —"); subBox.innerHTML = ""; refreshDl();
     if (!selC.value) return;
     const d = await api(`/api/geofabrik/tree?parent=${encodeURIComponent(selC.value)}`);
     const items = d.items.length ? d.items : [{ id: selC.value, name: selC.selectedOptions[0].textContent }];
-    fill(selS, items, "— elige —"); selS.disabled = false;
+    fill(selS, items, "— " + _("Elige…") + " —"); selS.disabled = false;
   });
-  selS.addEventListener("change", () => { btnD.disabled = !selS.value; });
+  selS.addEventListener("change", async () => {
+    subBox.innerHTML = "";
+    if (selS.value && selS.selectedOptions[0].dataset.children === "1") await addLevel(selS.value);
+    refreshDl();
+  });
 
   let pollTimer = null;
   btnD.addEventListener("click", async () => {
-    const out = $("download-status");
+    const out = $("download-status"), c = chosen();
+    if (!c) return;
+    if (c.hasChildren && !confirm(_("Vas a descargar todo «{0}», que puede ocupar varios GB. ¿Continuar?", c.name))) return;
     out.textContent = _("Iniciando descarga…");
     const r = await api("/api/maps/download", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region: selS.value, province: $("in-province").value.trim(), city: $("in-city").value.trim() }),
+      body: JSON.stringify({ region: c.id, province: $("in-province").value.trim(), city: $("in-city").value.trim() }),
     });
     if (!r.ok) { out.textContent = r.error || _("Error"); return; }
     clearInterval(pollTimer);

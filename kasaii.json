@@ -1,24 +1,27 @@
 {
   "schema": 1,
   "id": "maps",
-  "version": "1.4.1",
+  "version": "1.4.3",
   "name": {
     "es": "Mapas",
     "en": "Maps",
     "fr": "Cartes",
-    "it": "Mappe"
+    "it": "Mappe",
+    "de": "Karten"
   },
   "summary": {
     "es": "Mapas sin conexión: busca lugares, calcula rutas A→B y usa tu GPS USB.",
     "en": "Offline maps: find places, calculate A→B routes and use your USB GPS.",
     "fr": "Cartes hors ligne : recherche, itinéraires, GPS USB, à côté du chat.",
-    "it": "Mappe offline: trova luoghi, calcola percorsi A→B e usa il tuo GPS USB."
+    "it": "Mappe offline: trova luoghi, calcola percorsi A→B e usa il tuo GPS USB.",
+    "de": "Offline-Karten: Orte finden, A→B-Routen berechnen und dein USB-GPS nutzen."
   },
   "description": {
     "es": "Mapas de OpenStreetMap que funcionan sin Internet. Elige un país o región (Geofabrik) en la configuración inicial y la IA podrá buscar lugares, calles y caminos, calcular rutas en coche, a pie o en bici, leer tu receptor GPS USB (GPS/GLONASS/Galileo) y enseñarte el resultado en un mapa junto al chat. Tú también puedes buscar A y B en el mapa, arrastrar la ruta para evitar una calle y copiarla al chat. Las rutas sin conexión necesitan Windows, Linux o macOS 14+ con Apple Silicon (no hay librería para Mac con Intel); el resto funciona en todos.",
     "en": "OpenStreetMap maps that work without Internet. Pick a country or region (Geofabrik) in the initial setup and the AI can find places, streets and tracks, calculate routes by car, on foot or by bike, read your USB GPS receiver (GPS/GLONASS/Galileo) and show the result on a map next to the chat. You can also search A and B on the map, drag the route to avoid a street and copy it into the chat. Offline routes need Windows, Linux or macOS 14+ on Apple Silicon (no library exists for Intel Macs); everything else works everywhere.",
     "fr": "Cartes OpenStreetMap qui fonctionnent sans Internet. Choisissez un pays ou une région (Geofabrik) lors de la configuration initiale et l'IA pourra chercher des lieux, rues et chemins, calculer des itinéraires en voiture, à pied ou à vélo, lire votre récepteur GPS USB (GPS/GLONASS/Galileo) et afficher le résultat sur une carte à côté du chat. Vous pouvez aussi chercher A et B sur la carte, faire glisser l'itinéraire pour éviter une rue et le copier dans le chat. Les itinéraires hors ligne nécessitent Windows, Linux ou macOS 14+ sur Apple Silicon (pas de bibliothèque pour Mac Intel) ; le reste fonctionne partout.",
-    "it": "Mappe OpenStreetMap che funzionano senza Internet. Scegli un paese o una regione (Geofabrik) nella configurazione iniziale e l'IA potrà cercare luoghi, strade e sentieri, calcolare percorsi in auto, a piedi o in bici, leggere il tuo ricevitore GPS USB (GPS/GLONASS/Galileo) e mostrare il risultato su una mappa accanto alla chat. Puoi anche cercare A e B sulla mappa, trascinare il percorso per evitare una strada e copiarlo nella chat. I percorsi offline richiedono Windows, Linux o macOS 14+ su Apple Silicon (nessuna libreria per Mac Intel); il resto funziona ovunque."
+    "it": "Mappe OpenStreetMap che funzionano senza Internet. Scegli un paese o una regione (Geofabrik) nella configurazione iniziale e l'IA potrà cercare luoghi, strade e sentieri, calcolare percorsi in auto, a piedi o in bici, leggere il tuo ricevitore GPS USB (GPS/GLONASS/Galileo) e mostrare il risultato su una mappa accanto alla chat. Puoi anche cercare A e B sulla mappa, trascinare il percorso per evitare una strada e copiarlo nella chat. I percorsi offline richiedono Windows, Linux o macOS 14+ su Apple Silicon (nessuna libreria per Mac Intel); il resto funziona ovunque.",
+    "de": "OpenStreetMap-Karten, die ohne Internet funktionieren. Wähle bei der Ersteinrichtung ein Land oder eine Region (Geofabrik), und die KI kann Orte, Straßen und Wege finden, Routen mit dem Auto, zu Fuß oder mit dem Fahrrad berechnen, deinen USB-GPS-Empfänger (GPS/GLONASS/Galileo) auslesen und das Ergebnis auf einer Karte neben dem Chat anzeigen. Du kannst auch A und B auf der Karte suchen, die Route ziehen, um eine Straße zu meiden, und sie in den Chat kopieren. Offline-Routen benötigen Windows, Linux oder macOS 14+ auf Apple Silicon (für Intel-Macs gibt es keine Bibliothek); alles andere funktioniert überall."
   },
   "emoji": "🗺️",
   "icon": "assets/icon.svg",
@@ -30,7 +33,8 @@
         "es": "Busca lugares, calles y caminos por nombre.",
         "en": "Search places, streets and tracks by name.",
         "fr": "Cherche des lieux, rues et chemins par nom.",
-        "it": "Cerca luoghi, strade e sentieri per nome."
+        "it": "Cerca luoghi, strade e sentieri per nome.",
+        "de": "Sucht Orte, Straßen und Wege nach Namen."
       },
       "examples": {
         "es": [
@@ -48,6 +52,10 @@
         "it": [
           "Cerca le farmacie a Llíria",
           "Dov'è la via principale di Tielmes?"
+        ],
+        "de": [
+          "Finde Apotheken in Llíria",
+          "Wo ist die Hauptstraße in Tielmes?"
         ]
       }
     },
@@ -57,7 +65,8 @@
         "es": "Calcula una ruta A→B sin conexión (coche, a pie, bici).",
         "en": "Calculate an offline A→B route (car, on foot, bike).",
         "fr": "Calcule un itinéraire A→B hors ligne (voiture, à pied, vélo).",
-        "it": "Calcola un percorso A→B offline (auto, a piedi, bici)."
+        "it": "Calcola un percorso A→B offline (auto, a piedi, bici).",
+        "de": "Berechnet eine Offline-Route von A nach B (Auto, zu Fuß, Fahrrad)."
       },
       "examples": {
         "es": [
@@ -75,6 +84,10 @@
         "it": [
           "Percorso a piedi dalla piazza alla stazione",
           "Come vado in bici da Llíria a Benissanó?"
+        ],
+        "de": [
+          "Fußweg vom Marktplatz zum Bahnhof",
+          "Wie komme ich mit dem Fahrrad von Llíria nach Benissanó?"
         ]
       }
     },
@@ -84,7 +97,8 @@
         "es": "Enseña lugares en el mapa que ves junto al chat.",
         "en": "Show places on the map next to the chat.",
         "fr": "Affiche des lieux sur la carte à côté du chat.",
-        "it": "Mostra luoghi sulla mappa accanto alla chat."
+        "it": "Mostra luoghi sulla mappa accanto alla chat.",
+        "de": "Zeigt Orte auf der Karte neben dem Chat."
       },
       "examples": {
         "es": [
@@ -98,6 +112,9 @@
         ],
         "it": [
           "Mostrami il municipio sulla mappa"
+        ],
+        "de": [
+          "Zeig mir das Rathaus auf der Karte"
         ]
       }
     },
@@ -107,7 +124,8 @@
         "es": "Lee tu posición del receptor GPS USB.",
         "en": "Read your position from the USB GPS receiver.",
         "fr": "Lit votre position depuis le récepteur GPS USB.",
-        "it": "Legge la tua posizione dal ricevitore GPS USB."
+        "it": "Legge la tua posizione dal ricevitore GPS USB.",
+        "de": "Liest deine Position vom USB-GPS-Empfänger."
       },
       "examples": {
         "es": [
@@ -121,6 +139,9 @@
         ],
         "it": [
           "Dove mi trovo adesso?"
+        ],
+        "de": [
+          "Wo bin ich gerade?"
         ]
       }
     },
@@ -130,7 +151,8 @@
         "es": "Dice qué hay en unas coordenadas (calle, pueblo, municipio, código postal).",
         "en": "Tells what is at some coordinates (street, town, municipality, postcode).",
         "fr": "Indique ce qui se trouve à des coordonnées (rue, village, commune, code postal).",
-        "it": "Dice cosa c'è a certe coordinate (strada, paese, comune, CAP)."
+        "it": "Dice cosa c'è a certe coordinate (strada, paese, comune, CAP).",
+        "de": "Sagt, was sich an bestimmten Koordinaten befindet (Straße, Ort, Gemeinde, Postleitzahl)."
       },
       "examples": {
         "es": [
@@ -144,29 +166,9 @@
         ],
         "it": [
           "Cosa c'è a 39.62, -0.60?"
-        ]
-      }
-    },
-    {
-      "name": "download_map",
-      "description": {
-        "es": "Descarga otro mapa de Geofabrik.",
-        "en": "Download another map from Geofabrik.",
-        "fr": "Télécharge une autre carte depuis Geofabrik.",
-        "it": "Scarica un'altra mappa da Geofabrik."
-      },
-      "examples": {
-        "es": [
-          "Descarga el mapa de Portugal"
         ],
-        "en": [
-          "Download the map of Portugal"
-        ],
-        "fr": [
-          "Télécharge la carte du Portugal"
-        ],
-        "it": [
-          "Scarica la mappa del Portogallo"
+        "de": [
+          "Was ist bei 39.62, -0.60?"
         ]
       }
     }
@@ -193,7 +195,8 @@
           "es": "Dibuja el fondo del mapa",
           "en": "Draws the map background",
           "fr": "Dessine le fond de carte",
-          "it": "Disegna lo sfondo della mappa"
+          "it": "Disegna lo sfondo della mappa",
+          "de": "Zeichnet den Kartenhintergrund"
         },
         "check": [
           "tilemaker",
@@ -213,7 +216,8 @@
             "es": "Si no arranca, instala el «Visual C++ Redistributable» de Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe",
             "en": "If it does not start, install Microsoft's “Visual C++ Redistributable”: https://aka.ms/vs/17/release/vc_redist.x64.exe",
             "fr": "S'il ne démarre pas, installez le « Visual C++ Redistributable » de Microsoft : https://aka.ms/vs/17/release/vc_redist.x64.exe",
-            "it": "Se non si avvia, installa il «Visual C++ Redistributable» di Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe"
+            "it": "Se non si avvia, installa il «Visual C++ Redistributable» di Microsoft: https://aka.ms/vs/17/release/vc_redist.x64.exe",
+            "de": "Falls es nicht startet, installiere Microsofts „Visual C++ Redistributable“: https://aka.ms/vs/17/release/vc_redist.x64.exe"
           }
         }
       }
@@ -225,7 +229,8 @@
       "es": "Descarga la herramienta de indexado (osmium), elige y descarga tu país o región (de unos MB a varios GB) y, si quieres, crea el grafo de rutas sin conexión.",
       "en": "Download the indexing tool (osmium), choose and download your country or region (from a few MB to several GB) and, if you want, build the offline routing graph.",
       "fr": "Téléchargez l'outil d'indexation (osmium), choisissez et téléchargez votre pays ou région (de quelques Mo à plusieurs Go) et, si vous voulez, créez le graphe d'itinéraires hors ligne.",
-      "it": "Scarica lo strumento di indicizzazione (osmium), scegli e scarica il tuo paese o regione (da pochi MB a vari GB) e, se vuoi, crea il grafo dei percorsi offline."
+      "it": "Scarica lo strumento di indicizzazione (osmium), scegli e scarica il tuo paese o regione (da pochi MB a vari GB) e, se vuoi, crea il grafo dei percorsi offline.",
+      "de": "Das Indizierungswerkzeug (osmium) herunterladen, dein Land oder deine Region wählen und herunterladen (von wenigen MB bis zu mehreren GB) und optional den Offline-Routing-Graphen erstellen."
     }
   },
   "permissions": {
@@ -233,19 +238,22 @@
       "es": "Solo durante la configuración: descarga mapas de download.geofabrik.de y paquetes de instalación (PyPI, conda-forge). Después funciona sin conexión.",
       "en": "Only during setup: downloads maps from download.geofabrik.de and install packages (PyPI, conda-forge). Afterwards it works offline.",
       "fr": "Seulement pendant la configuration : télécharge des cartes depuis download.geofabrik.de et des paquets d'installation (PyPI, conda-forge). Ensuite il fonctionne hors ligne.",
-      "it": "Solo durante la configurazione: scarica mappe da download.geofabrik.de e pacchetti di installazione (PyPI, conda-forge). Poi funziona offline."
+      "it": "Solo durante la configurazione: scarica mappe da download.geofabrik.de e pacchetti di installazione (PyPI, conda-forge). Poi funziona offline.",
+      "de": "Nur während der Einrichtung: lädt Karten von download.geofabrik.de und Installationspakete (PyPI, conda-forge) herunter. Danach funktioniert es offline."
     },
     "devices": {
       "es": "Puertos serie USB (solo lectura) para el receptor GPS.",
       "en": "USB serial ports (read-only) for the GPS receiver.",
       "fr": "Ports série USB (lecture seule) pour le récepteur GPS.",
-      "it": "Porte seriali USB (sola lettura) per il ricevitore GPS."
+      "it": "Porte seriali USB (sola lettura) per il ricevitore GPS.",
+      "de": "Serielle USB-Ports (nur lesend) für den GPS-Empfänger."
     },
     "files": {
       "es": "Solo su carpeta de instalación (data/).",
       "en": "Only its own install folder (data/).",
       "fr": "Seulement son dossier d'installation (data/).",
-      "it": "Solo la propria cartella di installazione (data/)."
+      "it": "Solo la propria cartella di installazione (data/).",
+      "de": "Nur der eigene Installationsordner (data/)."
     }
   },
   "data": [

@@ -37,7 +37,7 @@ SRC = Path(__file__).resolve().parent
 CODE = ("server", "webui", "i18n")
 OLD_CODE = ("installer", "install-macos.sh", "install-macos.bat")       # restos de versiones anteriores
 FILES = ("install.py", "install.sh", "install.ps1", "install.bat", "start-mcp-maps.sh",
-         "start-mcp-maps.bat", "requirements.txt", "requirements-optional.txt", "README.md", "README.en.md", "README.fr.md", "README.it.md",
+         "start-mcp-maps.bat", "requirements.txt", "requirements-optional.txt", "README.md", "README.en.md", "README.fr.md", "README.it.md", "README.de.md",
          "LICENSE", "THIRD_PARTY.md", "kasaii.json", "tools.json")
 SERVICE_NAME = "mcp-maps"
 
@@ -86,7 +86,7 @@ ES = {'title': 'MCP Maps · instalación',
 
 def lang() -> str:
     v = (os.environ.get("KASAII_LANG") or "").lower().replace("_", "-").split("-")[0]
-    return v if v in ("es", "en", "fr", "it") else "en"
+    return v if v in ("es", "en", "fr", "it", "de") else "en"
 
 
 _TR: dict = {}
@@ -99,7 +99,7 @@ def m(key: str, *a) -> str:
         t = es
     else:
         if not _TR:
-            for x in ("en", "fr", "it"):
+            for x in ("en", "fr", "it", "de"):
                 try:
                     _TR[x] = json.loads((SRC / "i18n" / f"{x}.json").read_text(encoding="utf-8"))
                 except (OSError, ValueError):

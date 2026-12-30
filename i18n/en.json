@@ -280,5 +280,9 @@
  "Aviso amarillo": "Yellow warning",
  "Aviso naranja": "Orange warning",
  "Aviso rojo": "Red warning",
- "Fuente: {0}": "Source: {0}"
+ "Fuente: {0}": "Source: {0}",
+ "Región (opcional)": "Region (optional)",
+ "todo": "all",
+ "Si no eliges una región, se descargará todo «{0}», que puede ocupar varios GB.": "If you don't pick a region, all of “{0}” will be downloaded, which can take several GB.",
+ "Vas a descargar todo «{0}», que puede ocupar varios GB. ¿Continuar?": "You are about to download all of “{0}”, which can take several GB. Continue?"
 }

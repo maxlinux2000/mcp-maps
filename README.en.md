@@ -1,8 +1,8 @@
-🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md)
+🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md) · 🇩🇪 [Deutsch](README.de.md)
 
 # 🗺️ MCP Maps
 
-Offline maps for your local AI: an MCP server, a map viewer next to the chat and a REST API, for [KASAII](https://github.com/maxlinux2000). Linux, macOS and Windows; Spanish, English, French and Italian.
+Offline maps for your local AI: an MCP server, a map viewer next to the chat and a REST API, for [KASAII](https://github.com/maxlinux2000). Linux, macOS and Windows; Spanish, English, French, Italian and German.
 
 ## What it does
 
@@ -64,7 +64,7 @@ The map data is © OpenStreetMap contributors (ODbL) and is downloaded from Geof
 | `warnings_at` | Weather warnings (yellow, orange, red) that affect a point or place, read from the mcp-meteo layer |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Move the viewer and add or remove markers live |
 | `route`, `clear_route` | Offline A→B route (car, on foot, bike) and remove it from the viewer |
-| `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Manage the downloaded maps |
+| `list_installed_maps` | See the installed maps (the AI does not download maps: you choose them with the 🗺 button of the viewer) |
 | `gps_status`, `gps_position`, `gps_rescan` | USB GPS/GNSS receiver |
 
 ## Requirements

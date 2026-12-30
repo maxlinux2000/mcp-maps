@@ -431,11 +431,11 @@ async def tiles_handler(request: Request) -> Response:
 # Estáticos
 # --------------------------------------------------------------------------
 def _i18n_table() -> tuple[dict, int]:
-    """Traducciones de i18n/{en,fr,it}.json → {frase española: {en, fr, it}} y su fecha (para versionar la caché)."""
+    """Traducciones de i18n/{en,fr,it,de}.json → {frase española: {en, fr, it, de}} y su fecha (para versionar la caché)."""
     base = PROJECT_ROOT / "i18n"
     tab: dict[str, dict[str, str]] = {}
     stamp = int((WEBUI_DIR / "i18n.js").stat().st_mtime) if (WEBUI_DIR / "i18n.js").exists() else 0
-    for l in ("en", "fr", "it"):
+    for l in ("en", "fr", "it", "de"):
         fp = base / f"{l}.json"
         try:
             for k, v in json.loads(fp.read_text(encoding="utf-8")).items():

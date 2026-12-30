@@ -1,8 +1,8 @@
-🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md)
+🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md) · 🇩🇪 [Deutsch](README.de.md)
 
 # 🗺️ MCP Maps
 
-Mappe offline per la tua IA locale: un server MCP, un visualizzatore di mappe accanto alla chat e un'API REST, per [KASAII](https://github.com/maxlinux2000). Linux, macOS e Windows; spagnolo, inglese, francese e italiano.
+Mappe offline per la tua IA locale: un server MCP, un visualizzatore di mappe accanto alla chat e un'API REST, per [KASAII](https://github.com/maxlinux2000). Linux, macOS e Windows; spagnolo, inglese, francese, italiano e tedesco.
 
 ## Cosa fa
 
@@ -64,7 +64,7 @@ I dati della mappa sono © i collaboratori di OpenStreetMap (ODbL) e vengono sca
 | `warnings_at` | Allerte meteo (gialla, arancione, rossa) che riguardano un punto o un luogo, lette dal livello di mcp-meteo |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Spostare il visualizzatore e aggiungere o togliere segnaposto in diretta |
 | `route`, `clear_route` | Percorso A→B offline (auto, a piedi, bici) e rimuoverlo dal visualizzatore |
-| `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Gestire le mappe scaricate |
+| `list_installed_maps` | Vedere le mappe installate (l'IA non scarica mappe: si scelgono con il pulsante 🗺 del visualizzatore) |
 | `gps_status`, `gps_position`, `gps_rescan` | Ricevitore GPS/GNSS USB |
 
 ## Requisiti

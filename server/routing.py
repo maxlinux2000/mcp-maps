@@ -240,7 +240,7 @@ def route(origin: Any, destination: Any, mode: str = "auto", cfg: dict | None = 
     req = {"locations": [{"lat": a["lat"], "lon": a["lon"]}]
                         + [{"lat": v["lat"], "lon": v["lon"], "type": "through"} for v in via]
                         + [{"lat": b["lat"], "lon": b["lon"]}],
-           "costing": costing, "directions_options": {"language": {"es": "es-ES", "en": "en-US", "fr": "fr-FR", "it": "it-IT"}[i18n.lang()], "units": "kilometers"}}
+           "costing": costing, "directions_options": {"language": {"es": "es-ES", "en": "en-US", "fr": "fr-FR", "it": "it-IT", "de": "de-DE"}[i18n.lang()], "units": "kilometers"}}
     if avoid:
         req["exclude_locations"] = [{"lat": x["lat"], "lon": x["lon"]} for x in avoid]
     trail_note = None

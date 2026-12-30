@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Traducciones (en, fr, it) y README en los cuatro idiomas
+      - name: Traducciones (en, fr, it, de) y README en los cinco idiomas
         run: python scripts/check_i18n.py
       - name: Sintaxis de Python y de JavaScript
         run: |

@@ -61,9 +61,9 @@ HOW TO SEARCH
   "Calle Real numero 1 del pueblo de Tielmes" -> street="Calle Real", locality="Tielmes", number="1".
 - get_place_details(id): full details of a result id returned by a search.
 - "CENTRE / SHOW / FIND X ON THE MAP" (a town, street, shop...): ONE call, show_on_map(query="X"), e.g.
-  show_on_map(query="Requena") or show_on_map(query="Requena, Valencia", zoom=13). NEVER download_map for this:
-  the installed maps (list_installed_maps) are already searchable; download_map is only when the user asks to
-  download a new region. Do not write facts about the place that no tool returned.
+  show_on_map(query="Requena") or show_on_map(query="Requena, Valencia", zoom=13). The installed maps
+  (list_installed_maps) are already searchable. You CANNOT download maps: if the user wants a new region, tell
+  him to open the 🗺 button on the map and choose it there. Do not write facts about the place that no tool returned.
 - show_on_map(query | place_ids | lat+lon): puts markers on the map panel and centres it.
   THE USER HAS A LIVE MAP PANEL NEXT TO THE CHAT. These tools draw on it directly: when show_on_map, set_map_view
   or route return without "error", the user ALREADY SEES the map. Just say "Ya lo tienes en el mapa" (in the user's
@@ -100,8 +100,7 @@ HOW TO SEARCH
   warnings by itself. Say "no hay avisos" ONLY when status is "ok"; for "no_data", "stale", "outside_coverage" or
   "unknown_coverage" follow the "message" (you cannot confirm). Name the source and the check time. Never guess a
   warning from the season or the place.
-- Other tools: list_installed_maps, list_geofabrik_regions, download_map, get_download_status,
-  set_map_view, add_map_markers, clear_map_markers, get_map_state.
+- Other tools: list_installed_maps, set_map_view, add_map_markers, clear_map_markers, get_map_state.
 
 RULES
 - Use ONLY what the tools return. Never invent places, coordinates, provinces, postcodes, ids or
@@ -149,32 +148,6 @@ def tool_list_installed_maps() -> dict:
          "size_mb": round(m["size_bytes"] / 1e6, 1) if m.get("size_bytes") else None,
          "places": m.get("places"), "has_tiles": m.get("has_tiles"),
          "center": m.get("center"), "exists": m.get("exists")} for m in maps]}
-
-
-def tool_list_geofabrik_regions(parent: str | None = None) -> dict:
-    try:
-        return {"parent": parent, "items": map_manager.geofabrik_tree(parent or None)}
-    except RuntimeError as e:
-        return {"error": str(e)}
-
-
-def tool_download_map(region: str, province: str = "", city: str = "", force: bool = False) -> dict:
-    key = (region or "").strip().lower().strip("/").split("/")[-1]
-    have = [m for m in map_manager.list_maps() if m.get("exists") and key in
-            ((m.get("id") or "").lower(), (m.get("name") or "").lower())]
-    if have and not force:
-        return {"ok": False, "already_installed": True, "id": have[0].get("id"),
-                "error": f"The map '{have[0].get('id')}' is ALREADY INSTALLED: nothing to download. To show or centre a "
-                         "place use show_on_map(query='place name') or set_map_view(lat, lon, zoom). Downloading is only "
-                         "for adding a region that list_installed_maps does not show (or force=true to refresh it)."}
-    res = map_manager.download_map(region, province, city)
-    if res.get("ok"):
-        config.mark_setup_done()     # el usuario ya eligió mapa por el chat: no hace falta la página de configuración
-    return res
-
-
-def tool_get_download_status(id: str | None = None) -> dict:
-    return map_manager.get_download_status(id)
 
 
 def tool_show_on_map(query: str | None = None, place_ids: list[str] | None = None,
@@ -363,22 +336,6 @@ TOOLS = {
     "list_installed_maps": {
         "description": "List the installed maps and which one is active. These are the data you can search; a search result's region_map is one of these ids.",
         "parameters": _obj({}), "handler": tool_list_installed_maps},
-    "list_geofabrik_regions": {
-        "description": "Geofabrik region tree (works offline from the cache). "
-                       "Without 'parent' it returns continents; with parent='europe' its countries, and so on down. "
-                       "Region ids are lowercase (e.g. 'spain'); only needed before download_map.",
-        "parameters": _obj({"parent": _S}), "handler": tool_list_geofabrik_regions},
-    "download_map": {
-        "description": "ONLY when the user asks to download/install a NEW map region (id Geofabrik, e.g. 'spain'). "
-                       "NEVER use it to find, show or centre a place: for that use show_on_map or set_map_view. "
-                       "Check list_installed_maps first; an installed region is refused. "
-                       "province and city are optional and only used to centre the map at start-up.",
-        "parameters": _obj({"region": _S, "province": _S, "city": _S, "force": {"type": "boolean", "default": False}},
-                           ["region"]),
-        "handler": tool_download_map},
-    "get_download_status": {
-        "description": "Progress of map downloads/processing.",
-        "parameters": _obj({"id": _S}), "handler": tool_get_download_status},
     "route": {
         "description": "Compute an OFFLINE route from A to B and draw it on the map viewer. origin/destination: "
                        "'lat,lon', a place id, a name ('Hiper Tielmes', 'Calle Real, Tielmes') or 'gps' (current "
@@ -523,7 +480,7 @@ async def _handle_rpc(msg: dict):
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "mcp-maps", "version": "1.4.1"},
+                   "serverInfo": {"name": "mcp-maps", "version": "1.4.3"},
                    "instructions": INSTRUCTIONS})
     if method == "ping":
         return ok({})

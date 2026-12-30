@@ -1,11 +1,11 @@
 /* Copyright (C) 2026 maxlinux2000 · SPDX-License-Identifier: GPL-3.0-or-later */
-/* Idiomas del visor (es por defecto; en, fr, it) y puente con KASAII (lang, theme). */
+/* Idiomas del visor (es por defecto; en, fr, it, de) y puente con KASAII (lang, theme). */
 (function () {
   "use strict";
-  const SUP = ["es", "en", "fr", "it"];
+  const SUP = ["es", "en", "fr", "it", "de"];
   const norm = (v) => { v = String(v || "").toLowerCase().slice(0, 2); return SUP.includes(v) ? v : null; };
   const q = new URLSearchParams(location.search);
-  // Las traducciones viven en i18n/{en,fr,it}.json (clave = frase española); el servidor las inyecta aquí al servir /i18n.js.
+  // Las traducciones viven en i18n/{en,fr,it,de}.json (clave = frase española); el servidor las inyecta aquí al servir /i18n.js.
   const TR = /*__TR__*/{};
   let lang = norm(q.get("lang")) || norm((navigator.languages || [navigator.language])[0]) || "en";
   try { if (!q.get("lang") && localStorage.getItem("mcpmaps.lang")) lang = norm(localStorage.getItem("mcpmaps.lang")) || lang; } catch (_) {}

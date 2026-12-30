@@ -280,5 +280,9 @@
  "Aviso amarillo": "Alerte jaune",
  "Aviso naranja": "Alerte orange",
  "Aviso rojo": "Alerte rouge",
- "Fuente: {0}": "Source : {0}"
+ "Fuente: {0}": "Source : {0}",
+ "Región (opcional)": "Région (facultatif)",
+ "todo": "tout",
+ "Si no eliges una región, se descargará todo «{0}», que puede ocupar varios GB.": "Si vous ne choisissez pas de région, tout « {0} » sera téléchargé, ce qui peut occuper plusieurs Go.",
+ "Vas a descargar todo «{0}», que puede ocupar varios GB. ¿Continuar?": "Vous allez télécharger tout « {0} », ce qui peut occuper plusieurs Go. Continuer ?"
 }

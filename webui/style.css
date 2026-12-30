@@ -108,6 +108,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
 .place-label.t-village, .place-label.t-hamlet, .place-label.t-suburb { font-size: 11px; color: #b8c4d6; }
 #no-map { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; text-align: center; pointer-events: none; color: var(--muted); z-index: 500; }
 #no-map.hidden { display: none; }
+#dl-hint.hidden { display: none; }
+#dl-sub label, #dl-hint { display: block; }
+#dl-hint { margin: .5rem 0; font-size: .85em; }
 #no-map code { background: var(--panel); padding: 0 .3rem; border-radius: 4px; }
 #sidebar label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .55rem; }
 #sidebar select, #sidebar input[type=text] {

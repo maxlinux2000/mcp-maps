@@ -1,6 +1,6 @@
 # MCP Maps — referencia técnica
 
-*Documentación ampliada, solo en español. El resumen está en [README.md](../README.md) (y en sus versiones en inglés, francés e italiano).*
+*Documentación ampliada, solo en español. El resumen está en [README.md](../README.md) (y en sus versiones en inglés, francés, italiano y alemán).*
 
 ## Programas externos (sin sudo, siempre en la configuración inicial)
 
@@ -47,10 +47,7 @@ más: `routing_dir`, `index_routing`, `gps_enabled`, `gps_port` ("auto"), `gps_b
 | `search_places(query, limit?, kind?)` | Lugares, POIs y **calles**. Sintaxis: `nombre` · `nombre, localidad` · `nombre localidad`. `kind`: any/place/poi/street |
 | `search_address(street, locality, number?)` | Calle en una localidad. El número se devuelve pero **no es buscable** |
 | `get_place_details(osm_id)` | Detalles de un resultado (tags, niveles administrativos) |
-| `list_installed_maps()` | Mapas instalados y activo |
-| `list_geofabrik_regions(parent?)` | Continentes / Estados disponibles (offline con la caché) |
-| `download_map(region, province?, city?)` | Descarga e instala un Estado (`region` = id Geofabrik, ej. `spain`) |
-| `get_download_status(id?)` | Progreso de descargas |
+| `list_installed_maps()` | Mapas instalados y activo (la IA **no** descarga mapas: se hace desde el botón 🗺 del visor) |
 | `show_on_map(query` o `place_ids, limit?, zoom?)` | Pone marcadores y encuadra el visor **en vivo** |
 | `set_map_view(lat, lon, zoom` o `bbox)` | Mueve el visor |
 | `add_map_markers(markers, replace?)` / `clear_map_markers()` | Marcadores arbitrarios |

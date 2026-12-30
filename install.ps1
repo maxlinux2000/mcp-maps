@@ -31,6 +31,7 @@ if (-not $py) {
     'es' { Write-Output 'ERROR: falta Python 3.9 o superior (instalalo desde python.org y vuelve a intentarlo).' }
     'fr' { Write-Output 'ERREUR : Python 3.9 ou superieur est requis (installez-le depuis python.org puis reessayez).' }
     'it' { Write-Output 'ERRORE: serve Python 3.9 o superiore (installalo da python.org e riprova).' }
+    'de' { Write-Output 'FEHLER: Python 3.9 oder neuer wird benoetigt (installieren Sie es von python.org und versuchen Sie es erneut).' }
     default { Write-Output 'ERROR: Python 3.9 or newer is required (install it from python.org and try again).' }
   }
   exit 1

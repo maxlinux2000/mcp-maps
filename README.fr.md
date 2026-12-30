@@ -1,8 +1,8 @@
-🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md)
+🇪🇸 [Español](README.md) · 🇬🇧 [English](README.en.md) · 🇫🇷 [Français](README.fr.md) · 🇮🇹 [Italiano](README.it.md) · 🇩🇪 [Deutsch](README.de.md)
 
 # 🗺️ MCP Maps
 
-Des cartes hors ligne pour votre IA locale : un serveur MCP, une visionneuse de cartes à côté du chat et une API REST, pour [KASAII](https://github.com/maxlinux2000). Linux, macOS et Windows ; espagnol, anglais, français et italien.
+Des cartes hors ligne pour votre IA locale : un serveur MCP, une visionneuse de cartes à côté du chat et une API REST, pour [KASAII](https://github.com/maxlinux2000). Linux, macOS et Windows ; espagnol, anglais, français, italien et allemand.
 
 ## Ce que ça fait
 
@@ -64,7 +64,7 @@ Les données cartographiques sont © les contributeurs d'OpenStreetMap (ODbL) et
 | `warnings_at` | Alertes météo (jaune, orange, rouge) concernant un point ou un lieu, lues dans la couche de mcp-meteo |
 | `show_on_map`, `set_map_view`, `add_map_markers`, `clear_map_markers`, `get_map_state`, `reset_map` | Déplacer la visionneuse et ajouter ou retirer des repères en direct |
 | `route`, `clear_route` | Itinéraire A→B hors ligne (voiture, à pied, vélo) et le retirer de la visionneuse |
-| `list_installed_maps`, `list_geofabrik_regions`, `download_map`, `get_download_status` | Gérer les cartes téléchargées |
+| `list_installed_maps` | Voir les cartes installées (l'IA ne télécharge pas de cartes : on les choisit avec le bouton 🗺 de la visionneuse) |
 | `gps_status`, `gps_position`, `gps_rescan` | Récepteur GPS/GNSS USB |
 
 ## Prérequis

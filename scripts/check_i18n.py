@@ -19,7 +19,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGS = ("en", "fr", "it")
+LANGS = ("en", "fr", "it", "de")
 PH = re.compile(r"\{[A-Za-z0-9_]*\}")
 
 
@@ -121,18 +121,18 @@ def main() -> int:
                 err.append(f"{l}.json: traducción vacía de «{k[:60]}»")
             elif sorted(PH.findall(k)) != sorted(PH.findall(v)):
                 err.append(f"{l}.json: marcadores distintos en «{k[:60]}» ({PH.findall(k)} ≠ {PH.findall(v)})")
-    # README en los cuatro idiomas: misma barra de banderas y mismas secciones
+    # README en los cinco idiomas: misma barra de banderas y mismas secciones
     flags = None
     counts = set()
-    for f in ("README.md", "README.en.md", "README.fr.md", "README.it.md"):
+    for f in ("README.md", "README.en.md", "README.fr.md", "README.it.md", "README.de.md"):
         try:
             txt = (ROOT / f).read_text(encoding="utf-8")
         except OSError:
             err.append(f"falta {f}"); continue
         first = txt.splitlines()[0] if txt else ""
         flags = flags or first
-        if first != flags or "README.it.md" not in first:
-            err.append(f"{f}: la primera línea debe ser la misma barra de banderas en los cuatro README")
+        if first != flags or "README.de.md" not in first:
+            err.append(f"{f}: la primera línea debe ser la misma barra de banderas en los cinco README")
         counts.add(len(re.findall(r"^## ", txt, re.M)))
     if len(counts) > 1:
         err.append(f"los README no tienen el mismo número de secciones: {sorted(counts)}")
@@ -140,7 +140,7 @@ def main() -> int:
         print(f"{len(err)} problema(s) de traducciones:")
         print("\n".join("  - " + e for e in err[:80]))
         return 1
-    print(f"Traducciones correctas: {len(ref)} frases × {len(LANGS)} idiomas (en, fr, it) + es de origen.")
+    print(f"Traducciones correctas: {len(ref)} frases × {len(LANGS)} idiomas (en, fr, it, de) + es de origen.")
     return 0
 
 

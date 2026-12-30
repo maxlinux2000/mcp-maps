@@ -17,12 +17,12 @@ import os
 from pathlib import Path
 from typing import Any
 
-SUPPORTED = ("es", "en", "fr", "it")
+SUPPORTED = ("es", "en", "fr", "it", "de")
 _current: contextvars.ContextVar[str | None] = contextvars.ContextVar("kasaii_lang", default=None)
 
 
 def norm(value: str | None) -> str | None:
-    """'es-ES' / 'fr_FR' / 'IT' → 'es' / 'fr' / 'it'; None si no es uno de los cuatro."""
+    """'es-ES' / 'fr_FR' / 'IT' → 'es' / 'fr' / 'it'; None si no es uno de los cinco."""
     if not value:
         return None
     v = value.strip().lower().replace("_", "-").split(",")[0].split(";")[0].split("-")[0]
@@ -137,9 +137,9 @@ def t(key: str, lang_: str | None = None, **kw: Any) -> str:
 
 
 def num(x: float, decimals: int = 0, lang_: str | None = None) -> str:
-    """Número con los decimales del idioma: coma en es, fr, it; punto en en."""
+    """Número con los decimales del idioma: coma en es, fr, it, de; punto en en."""
     out = f"{x:.{decimals}f}"
-    return out.replace(".", ",") if (lang_ or lang()) in ("es", "fr", "it") else out
+    return out.replace(".", ",") if (lang_ or lang()) in ("es", "fr", "it", "de") else out
 
 
 def table(key: str) -> dict[str, str]:
