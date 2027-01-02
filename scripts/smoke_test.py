@@ -21,6 +21,13 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+# La consola de Windows usa cp1252 y no sabe imprimir «→», «✓»…: salida siempre en UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 WIN = os.name == "nt"
 RESULTS: list[bool] = []
 

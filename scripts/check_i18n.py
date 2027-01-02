@@ -18,6 +18,13 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+# La consola de Windows usa cp1252 y no sabe imprimir «→», «✓»…: salida siempre en UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ("en", "fr", "it", "de")
 PH = re.compile(r"\{[A-Za-z0-9_]*\}")

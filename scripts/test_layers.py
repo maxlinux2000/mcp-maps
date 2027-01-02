@@ -20,6 +20,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 import layers  # noqa: E402
 
+# La consola de Windows usa cp1252 y no sabe imprimir «→», «✓»…: salida siempre en UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 NOW = datetime.fromisoformat("2026-12-20T09:58:00+01:00")
 DOC = json.loads((ROOT / "scripts/fixtures/capas/alertas-aemet-real.geojson").read_text(encoding="utf-8"))
 fails: list[str] = []
