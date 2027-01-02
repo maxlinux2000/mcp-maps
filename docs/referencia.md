@@ -25,6 +25,8 @@ y **después** escribe `mcp.json` de forma atómica (conserva `enabled` y claves
 SIGTERM/Ctrl-C cierran limpio (en Windows tolera `taskkill /T /F`). Instancia única: si ya hay una, sale con código 3.
 Configuración secreta en `mcp-maps.env` (p. ej. `MCP_MAPS_TOKEN` para exigir bearer token; `/health` queda exento).
 
+**Red (contrato KASAII 2.8.0).** MCP Maps escucha **siempre y solo en `127.0.0.1`** (los valores `host` / `webui_host` de `mcp.json` se ignoran con un aviso en el registro): si el usuario ofrece el modelo en la red de casa, eso lo hace KASAII en su propio puerto. La comprobación de `Host` (anti DNS-rebinding) se salta solo si la petición trae el token Bearer correcto; sin token configurado sigue siendo estricta (`allowed_hosts` en `mcp.json` para un proxy propio). El visor usa rutas relativas, así que funciona también colgado de un prefijo; `/setup/` redirige a `/setup`.
+
 ## Puertos
 
 Valores por defecto; los reales están en `mcp.json` (`port`, `url`, `webui_port`, `webui_url`).

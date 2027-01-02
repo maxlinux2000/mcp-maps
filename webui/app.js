@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   const params = new URLSearchParams(location.search);
-  const API = (params.get("api") || "").replace(/\/$/, "");      // ?api=http://127.0.0.1:10009 si se aloja aparte
+  // Rutas relativas: el visor funciona también si alguien lo sirve bajo un prefijo (contrato KASAII 2.8.0). ?api=… si se aloja aparte.
+  const API = (params.get("api") || new URL(".", location.href).pathname).replace(/\/$/, "");
   if (params.get("embed")) document.body.classList.add("embed");        // embed=1 | embed=kasaii
   const _ = window._ || ((x) => x);                                       // i18n.js (es por defecto)
   const IN_KASAII = params.get("embed") === "kasaii" && window.parent !== window;

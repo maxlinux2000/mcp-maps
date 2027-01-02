@@ -249,7 +249,9 @@ def register(app: web.Application) -> None:
     app.middlewares.insert(0, guard)
     r = app.router
     r.add_get("/setup", page)
-    r.add_get("/setup/", page)
+    async def _slash(request):           # las rutas del HTML son relativas: solo valen en /setup, sin barra final
+        raise web.HTTPFound("/setup" + (("?" + request.query_string) if request.query_string else ""))
+    r.add_get("/setup/", _slash)
     r.add_get("/setup/api/info", api_info)
     r.add_get("/setup/api/tree", api_tree)
     r.add_get("/setup/api/size", api_size)

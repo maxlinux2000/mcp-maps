@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "maps",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "name": {
     "es": "Mapas",
     "en": "Maps",
@@ -261,7 +261,7 @@
   ],
   "install": {
     "posix": [
-      "bash",
+      "sh",
       "install.sh",
       "--home",
       "{target}",

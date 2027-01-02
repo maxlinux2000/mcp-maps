@@ -152,9 +152,13 @@ def load_config() -> dict[str, Any]:
     load_env_file()
     data = _merged()
     cfg = dict(data)
-    cfg["mcp_host"] = data.get("host", "127.0.0.1")
+    # Contrato KASAII 2.8.0: los servidores MCP escuchan SOLO en este equipo, aunque el usuario ofrezca el modelo en la red
+    # de casa (eso lo hace KASAII en su propio puerto). Cualquier otro valor de host/webui_host se ignora.
+    cfg["mcp_host"] = "127.0.0.1"
     cfg["mcp_port"] = int(data["port"])
-    cfg["webui_host"] = data.get("webui_host", cfg["mcp_host"])
+    cfg["webui_host"] = "127.0.0.1"
+    if str(data.get("host", "127.0.0.1")) not in ("127.0.0.1", "localhost") or str(data.get("webui_host", "127.0.0.1")) not in ("127.0.0.1", "localhost"):
+        print("AVISO: 'host' / 'webui_host' de mcp.json se ignoran: este servidor escucha siempre solo en 127.0.0.1.", file=sys.stderr, flush=True)
     cfg["webui_port"] = int(data["webui_port"])
     for key in _DIR_KEYS:
         p = Path(cfg[key])
@@ -264,7 +268,7 @@ def sync_setup_url() -> None:
             data.pop("setup_url")
             _write_json(MCP_JSON, data)
         return
-    want = f"http://{data.get('webui_host', data.get('host', '127.0.0.1'))}:{data['webui_port']}/setup"
+    want = f"http://127.0.0.1:{data['webui_port']}/setup"
     if data.get("setup_url") != want:
         data["setup_url"] = want
         _write_json(MCP_JSON, data)
@@ -272,8 +276,9 @@ def sync_setup_url() -> None:
 
 def save_ports(port: int, webui_port: int) -> None:
     cur = _merged()
-    host = cur.get("host", "127.0.0.1")
+    host = "127.0.0.1"                      # siempre local (contrato KASAII 2.8.0), diga lo que diga el fichero
+    cur["host"] = cur["webui_host"] = host
     update_mcp_json(port=port, webui_port=webui_port,
                     url=f"http://{host}:{port}{cur.get('path', '/mcp')}",
-                    webui_url=f"http://{cur.get('webui_host', host)}:{webui_port}")
+                    webui_url=f"http://{host}:{webui_port}", host=host, webui_host=host)
     sync_setup_url()

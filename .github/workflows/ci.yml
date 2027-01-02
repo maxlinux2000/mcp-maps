@@ -39,7 +39,7 @@ jobs:
           node --check webui/i18n.js
       - name: Instalar (Linux y macOS)
         if: runner.os != 'Windows'
-        run: KASAII=1 KASAII_LANG=es KASAII_PYTHON="$(command -v python3)" bash install.sh --home "$RUNNER_TEMP/maps" --no-service -y
+        run: KASAII=1 KASAII_LANG=es KASAII_PYTHON="$(command -v python3)" sh install.sh --home "$RUNNER_TEMP/maps" --no-service -y
       - name: Instalar (Windows)
         if: runner.os == 'Windows'
         shell: powershell
@@ -50,7 +50,7 @@ jobs:
       - name: Reinstalar encima (conserva la configuración)
         if: runner.os != 'Windows'
         run: |
-          KASAII=1 KASAII_PYTHON="$(command -v python3)" bash install.sh --home "$RUNNER_TEMP/maps" --no-service -y
+          KASAII=1 KASAII_PYTHON="$(command -v python3)" sh install.sh --home "$RUNNER_TEMP/maps" --no-service -y
           test -f "$RUNNER_TEMP/maps/mcp.json"
       - name: Prueba de humo del servidor
         run: python scripts/smoke_test.py "${{ runner.temp }}/maps"

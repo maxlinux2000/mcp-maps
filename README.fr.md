@@ -32,7 +32,7 @@ Python 3.9 ou supérieur est nécessaire. L'installateur n'utilise pas `sudo`, n
 **Linux et macOS**
 
 ```sh
-bash install.sh --home ~/IA/MCP/maps --no-service -y
+sh install.sh --home ~/IA/MCP/maps --no-service -y
 ```
 
 **Windows (PowerShell)**
